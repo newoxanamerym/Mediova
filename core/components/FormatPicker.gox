@@ -2,7 +2,9 @@ mod ui
 
 import (
 	"saveit-govex/core/store"
+	"saveit-govex/core/theme"
 	"saveit-govex/internal/formats"
+	"govex/styles"
 )
 
 export component FormatPicker(
@@ -15,76 +17,79 @@ export component FormatPicker(
 	onSelectKind func(string),
 	onSelectFormat func(string),
 ) {
-	tabClass := func(kind string) string {
+	flow th = store.Theme
+	derived t = theme.Get(th.Data.Dark)
+
+	tabStyle := func(kind string) styles.Style {
 		if currentKind == kind {
-			return "seg-btn active"
+			return t.SegBtnActive
 		}
-		return "seg-btn"
+		return t.SegBtn
 	}
 
-	optClass := func(id string) string {
+	optStyle := func(id string) styles.Style {
 		if selectedFormatID == id {
-			return "format-option selected"
+			return t.FormatOptSel
 		}
-		return "format-option"
+		return t.FormatOpt
 	}
 
     return (
-        <div class="format-section">
-            <div class="format-head">
-                <div class="format-label"><span class="hide-mobile">Select </span>Quality</div>
+        <div style={t.FormatSection}>
+            <div style={t.FormatHead}>
+                <div style={t.FormatLabel}>Select Quality</div>
                 @go(if kinds.ActiveCount > 1 {
-                        <div class="seg-toggle" role="tablist" aria-label="Format type">
+                        <div style={t.SegToggle} role="tablist" aria-label="Format type">
                             @go(if kinds.HasVideo {
-                                    <button type="button" role="tab" class={tabClass("video")} aria-selected={currentKind == "video"} onClick={() => onSelectKind("video")}>Video</button>
+                                    <button type="button" role="tab" style={tabStyle("video")} aria-selected={currentKind == "video"} onClick={() => onSelectKind("video")}>Video</button>
 						})
                             @go(if kinds.HasAudio {
-                                    <button type="button" role="tab" class={tabClass("audio")} aria-selected={currentKind == "audio"} onClick={() => onSelectKind("audio")}>Audio</button>
+                                    <button type="button" role="tab" style={tabStyle("audio")} aria-selected={currentKind == "audio"} onClick={() => onSelectKind("audio")}>Audio</button>
 						})
                             @go(if kinds.HasCaptions {
-                                    <button type="button" role="tab" class={tabClass("captions")} aria-selected={currentKind == "captions"} onClick={() => onSelectKind("captions")}>Captions</button>
+                                    <button type="button" role="tab" style={tabStyle("captions")} aria-selected={currentKind == "captions"} onClick={() => onSelectKind("captions")}>Captions</button>
 						})
                             @go(if kinds.HasPhotos {
-                                    <button type="button" role="tab" class={tabClass("photos")} aria-selected={currentKind == "photos"} onClick={() => onSelectKind("photos")}>Photos</button>
+                                    <button type="button" role="tab" style={tabStyle("photos")} aria-selected={currentKind == "photos"} onClick={() => onSelectKind("photos")}>Photos</button>
 						})
                         </div>
 				})
             </div>
 
-            <div class="format-grid">
+            <div style={t.FormatGrid}>
                 @go(if currentKind == "captions" {
 					for _, sub := range subtitles {
-                            <button type="button" key={sub.FormatID} class={optClass(sub.FormatID)} onClick={() => onSelectFormat(sub.FormatID)}>
-                                <span class="format-res">
-                                    <span class="format-name">{store.LanguageName(sub.Lang)}</span>
-                                    <span class="format-hint">{func() string {
+                            <button type="button" key={sub.FormatID} style={optStyle(sub.FormatID)} onClick={() => onSelectFormat(sub.FormatID)}>
+                                <span style={t.FormatRes}>
+                                    <span style={t.FormatName}>{store.LanguageName(sub.Lang)}</span>
+                                    <span style={t.FormatHint}>{func() string {
 									if sub.Auto {
 										return "Auto-generated"
 									}
 									return "Captions"
 								}()}</span>
                                 </span>
-                                <span class="format-meta">
-                                    <span class="fmt-tag tag-ext">SRT</span>
+                                <span style={t.FormatMeta}>
+                                    <span style={t.TagExt}>SRT</span>
                                 </span>
                             </button>
 					}
 				} else {
 					for _, f := range filteredFormats {
-                            <button type="button" key={f.FormatID} class={optClass(f.FormatID)} onClick={() => onSelectFormat(f.FormatID)}>
-                                <span class="format-res">
-                                    <span class="format-name">{func() string {
+                            <button type="button" key={f.FormatID} style={optStyle(f.FormatID)} onClick={() => onSelectFormat(f.FormatID)}>
+                                <span style={t.FormatRes}>
+                                    <span style={t.FormatName}>{func() string {
 									n, _ := store.FriendlyQuality(f)
 									return n
 								}()}</span>
                                     @go(if _, h := store.FriendlyQuality(f); h != "" {
-                                            <span class="format-hint">{h}</span>
+                                            <span style={t.FormatHint}>{h}</span>
 								})
                                 </span>
-                                <span class="format-meta">
-                                    <span class="fmt-tag tag-ext">{store.FormatExtBadge(f)}</span>
+                                <span style={t.FormatMeta}>
+                                    <span style={t.TagExt}>{store.FormatExtBadge(f)}</span>
                                     @go(if sizeText := store.FormatSizeBadge(f, currentKind, clipRatio); sizeText != "" {
-                                            <span class="fmt-tag tag-size">{sizeText}</span>
+                                            <span style={t.TagSize}>{sizeText}</span>
 								})
                                 </span>
                             </button>

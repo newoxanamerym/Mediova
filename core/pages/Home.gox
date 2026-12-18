@@ -14,12 +14,16 @@ import (
 	"time"
 
 	"saveit-govex/core/store"
+	"saveit-govex/core/theme"
 	"saveit-govex/internal/formats"
 	"saveit-govex/internal/jobs"
 	"govex/router"
 )
 
 export component Home(nav *router.Nav) {
+	flow th = store.Theme
+	derived t = theme.Get(th.Data.Dark)
+
 	state urlInput = ""
 	state loading = false
 	state errMsg = ""
@@ -319,20 +323,21 @@ export component Home(nav *router.Nav) {
 	}
 
     return (
-        <div class="home-page">
-            <header class="hero">
-                <h1>
-                    Download Any <span class="rotator-container"><span class="rotator-word active">Video</span></span>
-                    <span class="hero-sq hero-sq-1"><img src="/static/sq-video.jpg" alt="" /></span>
-                    <br />Anywhere <span class="hero-sq hero-sq-2"><img src="/static/sq-audio.jpg" alt="" /></span>
+        <div style={t.HomePage}>
+            <header style={t.Hero}>
+                <h1 style={t.HeroH1}>
+                    Download Any <span>Video</span>
+                    <span style={t.HeroSq}><img src="/static/sq-video.jpg" alt="" style={t.HeroSqImg} /></span>
+                    <br />Anywhere <span style={t.HeroSq}><img src="/static/sq-audio.jpg" alt="" style={t.HeroSqImg} /></span>
                 </h1>
-                <p>Paste a link from YouTube, TikTok, Instagram, Twitter, Facebook, LinkedIn, and more. Download crisp video, audio, or photos in seconds.</p>
+                <p style={t.HeroP}>Paste a link from YouTube, TikTok, Instagram, Twitter, Facebook, LinkedIn, and more. Download crisp video, audio, or photos in seconds.</p>
 
-                <form class="input-wrap" onSubmit={submitForm}>
-                    <div class="input-inner">
+                <form style={t.InputWrap} onSubmit={submitForm}>
+                    <div style={t.InputInner}>
                         <input
                             id="urlInput"
                             type="url"
+                            style={t.URLInput}
                             bind:live={urlInput}
                             placeholder="Paste a link from any site..."
                             autocomplete="off"
@@ -340,14 +345,14 @@ export component Home(nav *router.Nav) {
                             aria-label="Paste a media link"
                         />
                         @go(if strings.TrimSpace(urlInput) == "" {
-                                <button type="button" class="btn-paste" aria-label="Paste from clipboard" title="Paste link" onClick={pasteFromClipboard}>
+                                <button type="button" style={t.IconBtn} aria-label="Paste from clipboard" title="Paste link" onClick={pasteFromClipboard}>
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
                                         <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
                                     </svg>
                                 </button>
 						} else {
-                                <button type="button" class="btn-clear" aria-label="Clear input" onClick={clearInput}>
+                                <button type="button" style={t.IconBtn} aria-label="Clear input" onClick={clearInput}>
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <line x1="18" y1="6" x2="6" y2="18"></line>
                                         <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -355,9 +360,9 @@ export component Home(nav *router.Nav) {
                                 </button>
 						})
                     </div>
-                    <button type="submit" class="btn-primary" id="fetchBtn" disabled={loading}>
+                    <button type="submit" style={t.PrimaryBtn} id="fetchBtn" disabled={loading}>
                         @go(if loading {
-                                <span class="btn-spinner" aria-hidden="true"></span>
+                                <span style={t.BtnSpinner} aria-hidden="true"></span>
                                 <span>Fetching...</span>
 						} else {
                                 <span>Get Formats</span>
@@ -365,29 +370,29 @@ export component Home(nav *router.Nav) {
                     </button>
                 </form>
 
-                <div class="sample-row">
+                <div style={t.SampleRow}>
                     <span>Ad-free · Auto-deletes in 10m ·</span>
-                    <button type="button" class="sample-link" onClick={() => trySample("https://www.youtube.com/watch?v=krDWc30PAGg")}>Try sample video</button>
+                    <button type="button" style={t.SampleLink} onClick={() => trySample("https://www.youtube.com/watch?v=krDWc30PAGg")}>Try sample video</button>
                 </div>
             </header>
 
             <Marquee />
 
-            <div class="container">
+            <div style={t.Container}>
                 @go(if loading {
-                        <div id="state-loading" style="display:flex">
-                            <div class="spinner"></div>
+                        <div id="state-loading" style={t.StateLoading}>
+                            <div style={t.Spinner}></div>
                             <span>Fetching video info...</span>
                         </div>
 				})
 
                 @go(if errMsg != "" && !loading {
-                        <div id="state-error" style="display:block">{errMsg}</div>
+                        <div id="state-error" style={t.StateError}>{errMsg}</div>
 				})
 
                 @go(if info != nil && !loading {
-                        <div id="state-result" style="display:block">
-                            <div class="video-card">
+                        <div id="state-result" style={t.StateResult}>
+                            <div style={t.VideoCard}>
                                 <ClipPanel
                                     thumbnail={info.Thumbnail}
                                     mediaURL={info.URL}
@@ -409,14 +414,14 @@ export component Home(nav *router.Nav) {
                                     onToggleGIF={toggleGIF}
                                 />
 
-                                <div class="video-meta">
-                                    <div class="video-title">{func() string {
+                                <div style={t.VideoMeta}>
+                                    <div style={t.VideoTitle}>{func() string {
 									if info.Title != "" {
 										return info.Title
 									}
 									return "Untitled"
 								}()}</div>
-                                    <div class="video-author">{store.AuthorLine(info.Author, durationSec)}</div>
+                                    <div style={t.VideoAuthor}>{store.AuthorLine(info.Author, durationSec)}</div>
 
                                     <FormatPicker
                                         kinds={kinds}

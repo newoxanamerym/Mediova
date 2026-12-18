@@ -1,15 +1,21 @@
 mod pages
 
-import "govex/router"
+import (
+	"saveit-govex/core/store"
+	"saveit-govex/core/theme"
+	"govex/router"
+)
 
 export component NotFound(nav *router.Nav) {
+	flow th = store.Theme
+	derived t = theme.Get(th.Data.Dark)
 	nav.SetTitle("Page not found")
 
     return (
-        <div class="container" style="text-align:center; padding-top: 64px;">
-            <h1>404 - Page Not Found</h1>
-            <p style="color:#a1a1aa; margin: 12px 0 24px;">The page you are looking for does not exist.</p>
-            <router.Link to="/" class="btn-primary" style="display:inline-flex; text-decoration:none;">Back to SaveIt</router.Link>
+        <div style={t.NotFoundWrap}>
+            <h1 style={t.VideoTitle}>404 - Page Not Found</h1>
+            <p style={t.VideoAuthor}>The page you are looking for does not exist.</p>
+            <router.Link to="/" style={t.PrimaryBtn}>Back to SaveIt</router.Link>
         </div>
     )
 }
