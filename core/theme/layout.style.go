@@ -4,23 +4,25 @@ import goxstyles "github.com/newoxanamerym/GoVex/pkg/styles"
 
 // LayoutStyles holds styles for the outer application shell, header, navigation, and footer.
 type LayoutStyles struct {
-	Shell          goxstyles.Style
-	Header         goxstyles.Style
-	BrandLink      goxstyles.Style
-	BrandLogo      goxstyles.Style
-	NavWrap        goxstyles.Style
-	NavLink        goxstyles.Style
-	NavActive      goxstyles.Style
-	HeaderActions  goxstyles.Style
-	ThemeSwitchBtn goxstyles.Style
-	ThemeTrack     goxstyles.Style
-	ThemeThumbOn   goxstyles.Style
-	ThemeThumbOff  goxstyles.Style
-	TipPillBtn     goxstyles.Style
-	MainShell      goxstyles.Style
-	Footer         goxstyles.Style
-	FooterLink     goxstyles.Style
-	FooterSep      goxstyles.Style
+	Shell           goxstyles.Style
+	Header          goxstyles.Style
+	BrandLink       goxstyles.Style
+	BrandLogo       goxstyles.Style
+	BrandText       goxstyles.Style
+	BrandTextAccent goxstyles.Style
+	NavWrap         goxstyles.Style
+	NavLink         goxstyles.Style
+	NavActive       goxstyles.Style
+	HeaderActions   goxstyles.Style
+	ThemeSwitchBtn  goxstyles.Style
+	ThemeTrack      goxstyles.Style
+	ThemeThumbOn    goxstyles.Style
+	ThemeThumbOff   goxstyles.Style
+	TipPillBtn      goxstyles.Style
+	MainShell       goxstyles.Style
+	Footer          goxstyles.Style
+	FooterLink      goxstyles.Style
+	FooterSep       goxstyles.Style
 }
 
 func buildLayoutStyles(p Palette) LayoutStyles {
@@ -58,15 +60,27 @@ func buildLayoutStyles(p Palette) LayoutStyles {
 		BrandLink: goxstyles.Style{
 			Display:    "inline-flex",
 			AlignItems: "center",
-			Bg:         "rgba(255, 255, 255, 0.92)",
-			Padding:    "5px 12px",
-			Radius:     "12px",
+			Gap:        "10px",
+			Padding:    "4px 2px",
 			Extra:      map[string]string{"text-decoration": "none"},
 		},
 		BrandLogo: goxstyles.Style{
-			Height:  "32px",
-			Width:   "auto",
+			Height:  "34px",
+			Width:   "34px",
 			Display: "block",
+			Extra:   map[string]string{"filter": "drop-shadow(0 4px 10px rgba(0, 102, 255, 0.22))"},
+		},
+		BrandText: goxstyles.Style{
+			FontSize:   "1.35rem",
+			FontWeight: "800",
+			Color:      p.Text,
+			Extra: map[string]string{
+				"letter-spacing": "-0.04em",
+				"line-height":    "1",
+			},
+		},
+		BrandTextAccent: goxstyles.Style{
+			Color: p.Accent,
 		},
 		NavWrap: goxstyles.Style{
 			Display:    "flex",
