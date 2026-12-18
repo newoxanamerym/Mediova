@@ -1,0 +1,9 @@
+.git
+.github
+.gox
+dist
+mediova
+*.exe
+.env
+go.work
+go.work.sum
