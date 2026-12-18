@@ -287,6 +287,7 @@ func buildSet(p Palette) Set {
 		Header: goxstyles.Style{
 			Width:          "100%",
 			MaxWidth:       "1040px",
+			BoxSizing:      "border-box",
 			Padding:        "18px 20px",
 			Display:        "flex",
 			AlignItems:     "center",
@@ -335,6 +336,7 @@ func buildSet(p Palette) Set {
 		},
 		Footer: goxstyles.Style{
 			Width:          "100%",
+			BoxSizing:      "border-box",
 			Padding:        "24px 20px 36px",
 			Display:        "flex",
 			AlignItems:     "center",
@@ -362,6 +364,7 @@ func buildSet(p Palette) Set {
 		},
 		Hero: goxstyles.Style{
 			Width:     "100%",
+			BoxSizing: "border-box",
 			Padding:   "56px 20px 44px",
 			TextAlign: "center",
 			Display:   "flex",
@@ -495,9 +498,10 @@ func buildSet(p Palette) Set {
 			WhiteSpace: "nowrap",
 		},
 		Container: goxstyles.Style{
-			Width:    "100%",
-			MaxWidth: "1040px",
-			Padding:  "0 20px 28px",
+			Width:     "100%",
+			MaxWidth:  "1040px",
+			BoxSizing: "border-box",
+			Padding:   "0 20px 28px",
 		},
 		StateLoading: goxstyles.Style{
 			Display:       "flex",

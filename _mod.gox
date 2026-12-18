@@ -4,4 +4,5 @@ map {
     layouts -> "./core/layouts/"
     pages   -> "./core/pages/"
     ui      -> "./core/components/"
+    icons -> "./.gox/pkg/govex-icons-91f393a1@v0.1.1/"
 }
