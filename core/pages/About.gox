@@ -11,24 +11,24 @@ export component About(nav *router.Nav) {
 	derived t = theme.Get(th.Data.Dark)
 	nav.SetTitle("About")
 
-	return (
-		<div style={t.PageWrap}>
-			<div style={t.PageCard}>
-				<h1 style={t.PageTitle}>About Mediova</h1>
-				<p style={t.PageLead}>
+    return (
+        <div style={t.PageWrap}>
+            <div style={t.PageCard}>
+                <h1 style={t.PageTitle}>About Mediova</h1>
+                <p style={t.PageLead}>
 					Mediova is a pure-Go full-stack media downloader built with GoVex, inspired by Samuel Tuoyo's SaveIt.
-				</p>
-				<div style={t.FaqList}>
-					<div style={t.FaqItem}>
-						<div style={t.FaqQ}>Built with GoVex</div>
-						<div style={t.FaqA}>Every page, layout, reactive store, icon, and typed style is written in Go and .gox components, compiled into a single binary with zero Node.js or hand-written frontend JavaScript.</div>
-					</div>
-					<div style={t.FaqItem}>
-						<div style={t.FaqQ}>Open Source & Credits</div>
-						<div style={t.FaqA}>Inspired by SaveIt (github.com/samueltuoyo15/SaveIt). Mediova source code is hosted at github.com/newoxanamerym/Mediova.</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	)
+                </p>
+                <div style={t.FaqList}>
+                    <div style={t.FaqItem}>
+                        <div style={t.FaqQ}>Built with GoVex</div>
+                        <div style={t.FaqA}>Every page, layout, reactive store, icon, and typed style is written in Go and .gox components, compiled into a single binary with zero Node.js or hand-written frontend JavaScript.</div>
+                    </div>
+                    <div style={t.FaqItem}>
+                        <div style={t.FaqQ}>Open Source & Credits</div>
+                        <div style={t.FaqA}>Inspired by SaveIt (github.com/samueltuoyo15/SaveIt). Mediova source code is hosted at github.com/newoxanamerym/Mediova.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    )
 }

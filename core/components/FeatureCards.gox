@@ -11,50 +11,50 @@ export component FeatureCards() {
 	flow th = store.Theme
 	derived t = theme.Get(th.Data.Dark)
 
-	return (
-		<section style={t.FeaturesWrap}>
-			<div style={t.FeaturesGrid}>
-				<div style={t.FeatureCard}>
-					<div style={t.FeatureIconBox}><Zap size={20} /></div>
-					<div>
-						<div style={t.FeatureTitle}>Fast & Reliable</div>
-						<div style={t.FeatureDesc}>Get your downloads in seconds.</div>
-					</div>
-				</div>
-				<div style={t.FeatureCard}>
-					<div style={t.FeatureIconBox}><Layers size={20} /></div>
-					<div>
-						<div style={t.FeatureTitle}>Multiple Formats</div>
-						<div style={t.FeatureDesc}>Video, Audio & Photos.</div>
-					</div>
-				</div>
-				<div style={t.FeatureCard}>
-					<div style={t.FeatureIconBox}><LayoutGrid size={20} /></div>
-					<div>
-						<div style={t.FeatureTitle}>Works Everywhere</div>
-						<div style={t.FeatureDesc}>From all major platforms.</div>
-					</div>
-				</div>
-				<div style={t.FeatureCard}>
-					<div style={t.FeatureIconBox}><ShieldCheck size={20} /></div>
-					<div>
-						<div style={t.FeatureTitle}>Secure & Private</div>
-						<div style={t.FeatureDesc}>Your links are safe with us.</div>
-					</div>
-				</div>
-			</div>
+    return (
+        <section style={t.FeaturesWrap}>
+            <div style={t.FeaturesGrid}>
+                <div style={t.FeatureCard}>
+                    <div style={t.FeatureIconBox}><Zap size={20} /></div>
+                    <div>
+                        <div style={t.FeatureTitle}>Fast & Reliable</div>
+                        <div style={t.FeatureDesc}>Get your downloads in seconds.</div>
+                    </div>
+                </div>
+                <div style={t.FeatureCard}>
+                    <div style={t.FeatureIconBox}><Layers size={20} /></div>
+                    <div>
+                        <div style={t.FeatureTitle}>Multiple Formats</div>
+                        <div style={t.FeatureDesc}>Video, Audio & Photos.</div>
+                    </div>
+                </div>
+                <div style={t.FeatureCard}>
+                    <div style={t.FeatureIconBox}><LayoutGrid size={20} /></div>
+                    <div>
+                        <div style={t.FeatureTitle}>Works Everywhere</div>
+                        <div style={t.FeatureDesc}>From all major platforms.</div>
+                    </div>
+                </div>
+                <div style={t.FeatureCard}>
+                    <div style={t.FeatureIconBox}><ShieldCheck size={20} /></div>
+                    <div>
+                        <div style={t.FeatureTitle}>Secure & Private</div>
+                        <div style={t.FeatureDesc}>Your links are safe with us.</div>
+                    </div>
+                </div>
+            </div>
 
-			<div style={t.TrustWrap}>
-				<div style={t.TrustTitle}>Trusted by millions around the world</div>
-				<div style={t.TrustIcons}>
-					<Play size={18} />
-					<Headphones size={18} />
-					<Camera size={18} />
-					<AtSign size={18} />
-					<Globe size={18} />
-					<Briefcase size={18} />
-				</div>
-			</div>
-		</section>
-	)
+            <div style={t.TrustWrap}>
+                <div style={t.TrustTitle}>Trusted by millions around the world</div>
+                <div style={t.TrustIcons}>
+                    <Play size={18} />
+                    <Headphones size={18} />
+                    <Camera size={18} />
+                    <AtSign size={18} />
+                    <Globe size={18} />
+                    <Briefcase size={18} />
+                </div>
+            </div>
+        </section>
+    )
 }

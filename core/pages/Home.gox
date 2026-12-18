@@ -2,12 +2,13 @@ mod pages
 
 from "ui" use {
 	Marquee,
+	FeatureCards,
 	ClipPanel,
 	FormatPicker,
 	DownloadProgress,
 	CommunityRow,
 }
-from "icons" use { Clipboard, X, Shield }
+from "icons" use { Link, Clipboard, X, Shield, Download, Play, Headphones, Camera, AtSign, Globe, Briefcase }
 
 import (
 	"strconv"
@@ -328,22 +329,23 @@ export component Home(nav *router.Nav) {
             <header style={t.Hero}>
                 <div style={t.HeroGrid}>
                     <div style={t.HeroCopy}>
-                        <div style={t.HeroBadge}>
-                            <span>Pure Go · Fast · Ad-free</span>
-                        </div>
                         <h1 style={t.HeroH1}>
-                            Download Any <span style={t.HeroAccent}>Video, Audio</span> or Photo, Anywhere.
+                            Download Any <span style={t.HeroAccent}>Video</span>
+                            <br /><span style={t.HeroUnderline}>Anywhere</span>
                         </h1>
-                        <p style={t.HeroP}>Paste a link from YouTube, TikTok, Instagram, Twitter, Facebook, LinkedIn, and more. Extract crisp video, audio, captions, or photo carousels in seconds.</p>
+                        <p style={t.HeroP}>Paste a link from <strong>YouTube, TikTok, Instagram</strong>, Twitter, Facebook, LinkedIn, and more. Download crisp video, audio, or photos in seconds.</p>
 
                         <form style={t.InputWrap} onSubmit={submitForm}>
                             <div style={t.InputInner}>
+                                <span style={t.InputLinkIcon} aria-hidden="true">
+                                    <Link size={18} />
+                                </span>
                                 <input
                                     id="urlInput"
                                     type="url"
                                     style={t.URLInput}
                                     bind:live={urlInput}
-                                    placeholder="Paste a link from any site..."
+                                    placeholder="Paste your link here..."
                                     autocomplete="off"
                                     spellcheck="false"
                                     aria-label="Paste a media link"
@@ -363,10 +365,21 @@ export component Home(nav *router.Nav) {
                                         <span style={t.BtnSpinner} aria-hidden="true"></span>
                                         <span>Fetching...</span>
 								} else {
-                                        <span>Get Formats</span>
+                                        <Download size={16} />
+                                        <span>Download</span>
 								})
                             </button>
                         </form>
+
+                        <div style={t.PlatformRow}>
+                            <span style={t.PlatformPill} title="YouTube"><Play size={16} /></span>
+                            <span style={t.PlatformPill} title="TikTok"><Headphones size={16} /></span>
+                            <span style={t.PlatformPill} title="Instagram"><Camera size={16} /></span>
+                            <span style={t.PlatformPill} title="Twitter / X"><AtSign size={16} /></span>
+                            <span style={t.PlatformPill} title="Facebook"><Globe size={16} /></span>
+                            <span style={t.PlatformPill} title="LinkedIn"><Briefcase size={16} /></span>
+                            <span style={t.PlatformMore}>+ More</span>
+                        </div>
 
                         <div style={t.SampleRow}>
                             <span>Auto-deletes in 10m ·</span>
@@ -462,6 +475,8 @@ export component Home(nav *router.Nav) {
                         </div>
 				})
             </div>
+
+            <FeatureCards />
 
             <CommunityRow />
         </div>

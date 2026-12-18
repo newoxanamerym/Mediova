@@ -1,11 +1,12 @@
 mod layouts
 
-from "icons" use { Sun, Moon, HeartHandshake, Send, Code }
+from "icons" use { House, Zap, CircleQuestionMark, Info, Sun, Moon, Download, Send, Code }
 
 import (
 	"mediova/core/store"
 	"mediova/core/theme"
 	"govex/router"
+	"govex/styles"
 )
 
 @style(
@@ -20,11 +21,11 @@ export component Main() {
 	flow th = store.Theme
 	derived t = theme.Get(th.Data.Dark)
 
-	derived themeLabel = func() string {
+	derived thumbStyle = func() styles.Style {
 		if th.Data.Dark {
-			return "Light"
+			return t.ThemeThumbOn
 		}
-		return "Dark"
+		return t.ThemeThumbOff
 	}()
 
     return (
@@ -33,23 +34,42 @@ export component Main() {
                 <router.Link to="/" style={t.BrandLink}>
                     <img src="/public/images/mediova-logo.png" alt="Mediova" style={t.BrandLogo} />
                 </router.Link>
+
+                <nav style={t.NavWrap} aria-label="Primary navigation">
+                    <router.Link to="/" style={t.NavLink} activeStyle={t.NavActive} exact>
+                        <House size={15} />
+                        <span>Home</span>
+                    </router.Link>
+                    <router.Link to="/features" style={t.NavLink} activeStyle={t.NavActive}>
+                        <Zap size={15} />
+                        <span>Features</span>
+                    </router.Link>
+                    <router.Link to="/faq" style={t.NavLink} activeStyle={t.NavActive}>
+                        <CircleQuestionMark size={15} />
+                        <span>FAQ</span>
+                    </router.Link>
+                    <router.Link to="/about" style={t.NavLink} activeStyle={t.NavActive}>
+                        <Info size={15} />
+                        <span>About</span>
+                    </router.Link>
+                </nav>
+
                 <div style={t.HeaderActions}>
                     <button
                         type="button"
-                        style={t.ThemeBtn}
+                        style={t.ThemeSwitchBtn}
                         onClick={() => th.Actions.Toggle()}
                         aria-label="Toggle color theme"
                     >
-                        @go(if th.Data.Dark {
-                                <Sun size={14} />
-						} else {
-                                <Moon size={14} />
-						})
-                        <span>{themeLabel}</span>
+                        <Sun size={15} />
+                        <span style={t.ThemeTrack}>
+                            <span style={thumbStyle}></span>
+                        </span>
+                        <Moon size={15} />
                     </button>
-                    <a href="https://myhappr.com/samueltuoyo/saveit" target="_blank" rel="noopener noreferrer" style={t.TipPillBtn} aria-label="Keep SaveIt reliable">
-                        <HeartHandshake size={14} />
-                        <span>Keep SaveIt reliable</span>
+                    <a href="https://github.com/newoxanamerym/Mediova" target="_blank" rel="noopener noreferrer" style={t.TipPillBtn} aria-label="Download Mediova App">
+                        <Download size={15} />
+                        <span>Download App</span>
                     </a>
                 </div>
             </header>
@@ -59,10 +79,6 @@ export component Main() {
             </main>
 
             <footer style={t.Footer}>
-                <a href="https://t.me/GetSaveItBot" target="_blank" rel="noopener noreferrer" style={t.FooterLink}>
-                    <Send size={15} />
-                    <span>Telegram Bot</span>
-                </a>
                 <span style={t.FooterSep} aria-hidden="true">·</span>
                 <a href="https://github.com/newoxanamerym/Mediova" target="_blank" rel="noopener noreferrer" style={t.FooterLink}>
                     <Code size={15} />

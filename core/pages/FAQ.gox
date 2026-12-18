@@ -11,30 +11,30 @@ export component FAQ(nav *router.Nav) {
 	derived t = theme.Get(th.Data.Dark)
 	nav.SetTitle("FAQ")
 
-	return (
-		<div style={t.PageWrap}>
-			<div style={t.PageCard}>
-				<h1 style={t.PageTitle}>Frequently Asked Questions</h1>
-				<p style={t.PageLead}>Everything you need to know about Mediova.</p>
-				<div style={t.FaqList}>
-					<div style={t.FaqItem}>
-						<div style={t.FaqQ}>Which platforms are supported?</div>
-						<div style={t.FaqA}>YouTube, TikTok, Instagram, Twitter / X, Facebook, LinkedIn, Twitch, and hundreds of other sites supported by yt-dlp and gallery-dl.</div>
-					</div>
-					<div style={t.FaqItem}>
-						<div style={t.FaqQ}>How long are downloaded files kept?</div>
-						<div style={t.FaqA}>Files are stored temporarily only while your download finishes and are automatically deleted after 10 minutes.</div>
-					</div>
-					<div style={t.FaqItem}>
-						<div style={t.FaqQ}>Can I download only part of a video?</div>
-						<div style={t.FaqA}>Yes! Enable "Clip to a time range" after fetching formats, pick your start and end time, and optionally export clips up to 15s as a GIF.</div>
-					</div>
-					<div style={t.FaqItem}>
-						<div style={t.FaqQ}>What are my responsibilities as a user?</div>
-						<div style={t.FaqA}>You are solely responsible for ensuring you have the right to download the media and for respecting copyright laws and platform terms of service.</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	)
+    return (
+        <div style={t.PageWrap}>
+            <div style={t.PageCard}>
+                <h1 style={t.PageTitle}>Frequently Asked Questions</h1>
+                <p style={t.PageLead}>Everything you need to know about Mediova.</p>
+                <div style={t.FaqList}>
+                    <div style={t.FaqItem}>
+                        <div style={t.FaqQ}>Which platforms are supported?</div>
+                        <div style={t.FaqA}>YouTube, TikTok, Instagram, Twitter / X, Facebook, LinkedIn, Twitch, and hundreds of other sites supported by yt-dlp and gallery-dl.</div>
+                    </div>
+                    <div style={t.FaqItem}>
+                        <div style={t.FaqQ}>How long are downloaded files kept?</div>
+                        <div style={t.FaqA}>Files are stored temporarily only while your download finishes and are automatically deleted after 10 minutes.</div>
+                    </div>
+                    <div style={t.FaqItem}>
+                        <div style={t.FaqQ}>Can I download only part of a video?</div>
+                        <div style={t.FaqA}>Yes! Enable "Clip to a time range" after fetching formats, pick your start and end time, and optionally export clips up to 15s as a GIF.</div>
+                    </div>
+                    <div style={t.FaqItem}>
+                        <div style={t.FaqQ}>What are my responsibilities as a user?</div>
+                        <div style={t.FaqA}>You are solely responsible for ensuring you have the right to download the media and for respecting copyright laws and platform terms of service.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    )
 }
