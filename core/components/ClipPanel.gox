@@ -1,0 +1,169 @@
+mod ui
+
+import (
+	"fmt"
+	"strconv"
+
+	"saveit-govex/core/store"
+)
+
+export component ClipPanel(
+	thumbnail string,
+	mediaURL string,
+	currentKind string,
+	durationSec int,
+	ytID string,
+	clipEnabled bool,
+	clipPreviewOpen bool,
+	clipStartStr string,
+	clipEndStr string,
+	clipGIF bool,
+	clip store.ClipState,
+	onToggleClip func(),
+	onTogglePreview func(),
+	onSliderStart func(string),
+	onSliderEnd func(string),
+	onStartInput func(string),
+	onEndInput func(string),
+	onToggleGIF func(),
+) {
+	derived host = store.SourceHost(mediaURL)
+	derived canClip = currentKind == "video" || currentKind == "audio"
+	derived previewBtnText = func() string {
+		if clipPreviewOpen {
+			return "Hide preview"
+		}
+		return "Preview video"
+	}()
+	derived startInputClass = func() string {
+		if !clip.StartOK {
+			return "clip-input invalid"
+		}
+		return "clip-input"
+	}()
+	derived endInputClass = func() string {
+		if !clip.EndOK || (clip.Err != "" && clip.StartOK) {
+			return "clip-input invalid"
+		}
+		return "clip-input"
+	}()
+	derived hintClass = func() string {
+		if clip.Err != "" {
+			return "clip-hint error"
+		}
+		return "clip-hint"
+	}()
+	derived trackStyle = store.ClipTrackStyle(clip.StartSec, clip.EndSec, durationSec)
+
+    return (
+        <div class="video-left">
+            @go(if !clipPreviewOpen {
+                    <div class="thumb-wrap">
+                        @go(if thumbnail != "" {
+                                <img id="thumb" src={thumbnail} alt="Video thumbnail" style="display:block" />
+					} else {
+                                <video id="thumb-video" src={mediaURL} autoplay muted loop playsinline style="display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit"></video>
+					})
+                        @go(if host != "" {
+                                <span class="source-badge">{host}</span>
+					})
+                    </div>
+			})
+
+            @go(if canClip {
+                    <div class="clip-row">
+                        <div class="clip-head">
+                            <label class="clip-toggle">
+                                <input type="checkbox" checked={clipEnabled} onChange={onToggleClip} />
+                                <span>Clip to a time range</span>
+                            </label>
+                            @go(if clipEnabled && ytID != "" {
+                                    <button type="button" class="clip-preview-btn" onClick={onTogglePreview} aria-expanded={clipPreviewOpen}>
+                                        <span>{previewBtnText}</span>
+                                    </button>
+						})
+                        </div>
+
+                        @go(if clipEnabled {
+                                <div class="clip-inputs">
+                                    @go(if clipPreviewOpen && ytID != "" {
+                                            <div class="clip-preview">
+                                                <div class="clip-player-wrap">
+                                                    <iframe
+                                                        id="clip-yt-iframe"
+                                                        src={fmt.Sprintf("https://www.youtube.com/embed/%s?enablejsapi=1&autoplay=1&mute=1&playsinline=1&rel=0&start=%d", ytID, clip.StartSec)}
+                                                        allow="autoplay; encrypted-media; picture-in-picture"
+                                                        allowfullscreen
+                                                        title="Clip preview"></iframe>
+                                                </div>
+                                            </div>
+							})
+
+                                    @go(if durationSec > 1 {
+                                            <div class="clip-timeline">
+                                                <div class="clip-track">
+                                                    <div class="clip-track-fill" style={trackStyle}></div>
+                                                    <input
+                                                        type="range"
+                                                        class="clip-range"
+                                                        min="0"
+                                                        max={strconv.Itoa(durationSec)}
+                                                        value={strconv.Itoa(clip.StartSec)}
+                                                        aria-label="Clip start slider"
+                                                        onInput={(v string) => onSliderStart(v)}
+                                                    />
+                                                    <input
+                                                        type="range"
+                                                        class="clip-range"
+                                                        min="0"
+                                                        max={strconv.Itoa(durationSec)}
+                                                        value={strconv.Itoa(clip.EndSec)}
+                                                        aria-label="Clip end slider"
+                                                        onInput={(v string) => onSliderEnd(v)}
+                                                    />
+                                                </div>
+                                                <div class="clip-scale">
+                                                    <span>0:00</span>
+                                                    <span class="clip-dur-badge">{"Clip: " + store.FormatClock(float64(clip.EndSec - clip.StartSec))}</span>
+                                                    <span>{store.FormatClock(float64(durationSec))}</span>
+                                                </div>
+                                            </div>
+							})
+
+                                    <div class="clip-fields">
+                                        <input
+                                            type="text"
+                                            class={startInputClass}
+                                            value={clipStartStr}
+                                            onInput={(v string) => onStartInput(v)}
+                                            placeholder="0:00"
+                                            autocomplete="off"
+                                            aria-label="Clip start time"
+                                        />
+                                        <span class="clip-sep">to</span>
+                                        <input
+                                            type="text"
+                                            class={endInputClass}
+                                            value={clipEndStr}
+                                            onInput={(v string) => onEndInput(v)}
+                                            placeholder="0:30"
+                                            autocomplete="off"
+                                            aria-label="Clip end time"
+                                        />
+                                    </div>
+
+                                    @go(if currentKind == "video" {
+                                            <label class="clip-toggle">
+                                                <input type="checkbox" checked={clipGIF} onChange={onToggleGIF} />
+                                                <span>Save as GIF (max 15s)</span>
+                                            </label>
+							})
+
+                                    <span class={hintClass} role="alert">{clip.Hint}</span>
+                                </div>
+					})
+                    </div>
+			})
+        </div>
+    )
+}

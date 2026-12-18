@@ -16,7 +16,7 @@ import (
 	"time"
 
 	"saveit-govex/core/store"
-	rootpkg "saveit-govex/gen/__app__"
+	rootpkg "saveit-govex/.gox/gen/__app__"
 	"saveit-govex/internal/cache"
 	"saveit-govex/internal/formats"
 	"saveit-govex/internal/handlers"
@@ -104,8 +104,20 @@ func main() {
 	}
 	app.StaticDir = "public"
 
-	app.Handle("/static/", withCacheControl("public, max-age=604800", http.StripPrefix("/static/", http.FileServer(http.Dir("static")))))
-	app.Handle("/public/", withCacheControl("public, max-age=604800", http.StripPrefix("/public/", http.FileServer(http.Dir("public")))))
+	app.Handle(
+		"/static/",
+		withCacheControl(
+			"public, max-age=604800",
+			http.StripPrefix("/static/", http.FileServer(http.Dir("static"))),
+		),
+	)
+	app.Handle(
+		"/public/",
+		withCacheControl(
+			"public, max-age=604800",
+			http.StripPrefix("/public/", http.FileServer(http.Dir("public"))),
+		),
+	)
 	app.HandleFunc("/sitemap.xml", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "public/sitemap.xml")
 	})
@@ -200,7 +212,12 @@ func concurrencyLimits() (maxDownloads, maxInfo int) {
 			maxInfo = 10
 		}
 	}
-	log.Printf("concurrency limits: maxDownloads=%d maxInfo=%d (detected mem=%dMB)", maxDownloads, maxInfo, memMB)
+	log.Printf(
+		"concurrency limits: maxDownloads=%d maxInfo=%d (detected mem=%dMB)",
+		maxDownloads,
+		maxInfo,
+		memMB,
+	)
 	return maxDownloads, maxInfo
 }
 

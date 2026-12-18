@@ -1,0 +1,96 @@
+mod ui
+
+import (
+	"saveit-govex/core/store"
+	"saveit-govex/internal/formats"
+)
+
+export component FormatPicker(
+	kinds store.KindFlags,
+	currentKind string,
+	selectedFormatID string,
+	filteredFormats []formats.Format,
+	subtitles []formats.Subtitle,
+	clipRatio float64,
+	onSelectKind func(string),
+	onSelectFormat func(string),
+) {
+	tabClass := func(kind string) string {
+		if currentKind == kind {
+			return "seg-btn active"
+		}
+		return "seg-btn"
+	}
+
+	optClass := func(id string) string {
+		if selectedFormatID == id {
+			return "format-option selected"
+		}
+		return "format-option"
+	}
+
+    return (
+        <div class="format-section">
+            <div class="format-head">
+                <div class="format-label"><span class="hide-mobile">Select </span>Quality</div>
+                @go(if kinds.ActiveCount > 1 {
+                        <div class="seg-toggle" role="tablist" aria-label="Format type">
+                            @go(if kinds.HasVideo {
+                                    <button type="button" role="tab" class={tabClass("video")} aria-selected={currentKind == "video"} onClick={() => onSelectKind("video")}>Video</button>
+						})
+                            @go(if kinds.HasAudio {
+                                    <button type="button" role="tab" class={tabClass("audio")} aria-selected={currentKind == "audio"} onClick={() => onSelectKind("audio")}>Audio</button>
+						})
+                            @go(if kinds.HasCaptions {
+                                    <button type="button" role="tab" class={tabClass("captions")} aria-selected={currentKind == "captions"} onClick={() => onSelectKind("captions")}>Captions</button>
+						})
+                            @go(if kinds.HasPhotos {
+                                    <button type="button" role="tab" class={tabClass("photos")} aria-selected={currentKind == "photos"} onClick={() => onSelectKind("photos")}>Photos</button>
+						})
+                        </div>
+				})
+            </div>
+
+            <div class="format-grid">
+                @go(if currentKind == "captions" {
+					for _, sub := range subtitles {
+                            <button type="button" key={sub.FormatID} class={optClass(sub.FormatID)} onClick={() => onSelectFormat(sub.FormatID)}>
+                                <span class="format-res">
+                                    <span class="format-name">{store.LanguageName(sub.Lang)}</span>
+                                    <span class="format-hint">{func() string {
+									if sub.Auto {
+										return "Auto-generated"
+									}
+									return "Captions"
+								}()}</span>
+                                </span>
+                                <span class="format-meta">
+                                    <span class="fmt-tag tag-ext">SRT</span>
+                                </span>
+                            </button>
+					}
+				} else {
+					for _, f := range filteredFormats {
+                            <button type="button" key={f.FormatID} class={optClass(f.FormatID)} onClick={() => onSelectFormat(f.FormatID)}>
+                                <span class="format-res">
+                                    <span class="format-name">{func() string {
+									n, _ := store.FriendlyQuality(f)
+									return n
+								}()}</span>
+                                    @go(if _, h := store.FriendlyQuality(f); h != "" {
+                                            <span class="format-hint">{h}</span>
+								})
+                                </span>
+                                <span class="format-meta">
+                                    <span class="fmt-tag tag-ext">{store.FormatExtBadge(f)}</span>
+                                    @go(if sizeText := store.FormatSizeBadge(f, currentKind, clipRatio); sizeText != "" {
+                                            <span class="fmt-tag tag-size">{sizeText}</span>
+								})
+                                </span>
+                            </button>
+					}
+				})
+            </div>
+        </div>
+    )
+}
