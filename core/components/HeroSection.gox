@@ -1,0 +1,90 @@
+mod ui
+
+from "icons" use { Link, Clipboard, X, Shield, Download }
+
+import (
+	"strings"
+
+	"mediova/core/store"
+	"mediova/core/theme"
+)
+
+export component HeroSection() {
+	flow th = store.Theme
+	flow dl = store.Downloader
+	derived t = theme.Get(th.Data.Dark)
+
+	pasteFromClipboard := func() {
+		clipText := @js[string](navigator.clipboard.readText().catch(() => ""))
+		dl.Actions.ApplyClipboardText(clipText)
+	}
+
+    return (
+        <header style={t.Hero}>
+            <div style={t.HeroGrid}>
+                <div style={t.HeroCopy}>
+                    <h1 style={t.HeroH1}>
+						Download Any <span style={t.HeroAccent}>Video</span>
+                        <br /><span style={t.HeroUnderline}>Anywhere</span>
+                    </h1>
+                    <p style={t.HeroP}>Paste a link from <strong>YouTube, TikTok, Instagram</strong>, Twitter, Facebook, LinkedIn, and more. Download crisp video, audio, or photos in seconds.</p>
+
+                    <form style={t.InputWrap} onSubmit={dl.Actions.SubmitURL}>
+                        <div style={t.InputInner}>
+                            <span style={t.InputLinkIcon} aria-hidden="true">
+                                <Link size={18} />
+                            </span>
+                            <input
+                                id="urlInput"
+                                type="url"
+                                style={t.URLInput}
+                                value={dl.Data.URLInput}
+                                onInput={(v string) => dl.Actions.SetURLInput(v)}
+                                placeholder="Paste your link here..."
+                                autocomplete="off"
+                                spellcheck="false"
+                                aria-label="Paste a media link"
+                            />
+                            @go(if strings.TrimSpace(dl.Data.URLInput) == "" {
+                                    <button type="button" style={t.IconBtn} aria-label="Paste from clipboard" title="Paste link" onClick={pasteFromClipboard}>
+                                        <Clipboard size={15} />
+                                    </button>
+							} else {
+                                    <button type="button" style={t.IconBtn} aria-label="Clear input" onClick={dl.Actions.ClearInput}>
+                                        <X size={15} />
+                                    </button>
+							})
+                        </div>
+                        <button type="submit" style={t.PrimaryBtn} id="fetchBtn" disabled={dl.Data.Loading}>
+                            @go(if dl.Data.Loading {
+                                    <span style={t.BtnSpinner} aria-hidden="true"></span>
+                                    <span>Fetching...</span>
+							} else {
+                                    <Download size={16} />
+                                    <span>Download</span>
+							})
+                        </button>
+                    </form>
+
+                    <div style={t.SampleRow}>
+                        <span>Auto-deletes in 10m ·</span>
+                        <button type="button" style={t.SampleLink} onClick={() => dl.Actions.TrySample("https://www.youtube.com/watch?v=krDWc30PAGg")}>Try sample video</button>
+                    </div>
+
+                    <div style={t.Disclaimer}>
+                        <span style={t.DisclaimerIcon} aria-hidden="true">
+                            <Shield size={15} />
+                        </span>
+                        <span>
+                            <strong>Disclaimer:</strong> By pasting a link and downloading media, you confirm you have the right to access it and accept full responsibility for complying with copyright laws and platform terms of service. This tool is provided as-is with no liability for user actions.
+                        </span>
+                    </div>
+                </div>
+
+                <div style={t.HeroVisual}>
+                    <img src="/public/images/hero-mockup.png" alt="Mediova video, audio and photo downloader preview" style={t.HeroMockup} />
+                </div>
+            </div>
+        </header>
+    )
+}

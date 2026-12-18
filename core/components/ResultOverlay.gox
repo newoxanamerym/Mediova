@@ -1,0 +1,131 @@
+mod ui
+
+from "icons" use { X, Download }
+
+import (
+	"mediova/core/store"
+	"mediova/core/theme"
+	"govex/styles"
+)
+
+export component ResultOverlay() {
+	flow th = store.Theme
+	flow dl = store.Downloader
+	derived t = theme.Get(th.Data.Dark)
+
+	derived info = dl.Data.Info
+	derived durationSec = dl.Data.DurationSec()
+	derived ytID = dl.Data.YouTubeID()
+	derived kinds = dl.Data.Kinds()
+	derived clip = dl.Data.Clip()
+	derived filteredFormats = dl.Data.FilteredFormats()
+	derived modalStyle = func() styles.Style {
+		if dl.Data.Loading || (dl.Data.ErrMsg != "" && info == nil) {
+			return t.OverlayModalCompact
+		}
+		return t.OverlayModal
+	}()
+
+    return (
+        <div>
+            @go(if dl.Data.OverlayOpen {
+                    <div style={t.OverlayBackdrop} role="dialog" aria-modal="true" aria-label="Media download">
+                        <button type="button" style={t.OverlayScrim} onClick={dl.Actions.CloseOverlay} aria-label="Close overlay"></button>
+                        <div style={modalStyle}>
+                            <button type="button" style={t.OverlayCloseBtn} aria-label="Close" title="Close" onClick={dl.Actions.CloseOverlay}>
+                                <X size={18} />
+                            </button>
+
+                            @go(if dl.Data.Loading {
+                                    <div id="state-loading" style={t.LoaderWrap}>
+                                        <div style={t.LoaderOrbit} aria-hidden="true">
+                                            <div style={t.LoaderPulse}></div>
+                                            <div style={t.LoaderRingOuter}></div>
+                                            <div style={t.LoaderRingInner}></div>
+                                            <div style={t.LoaderCore}>
+                                                <Download size={20} />
+                                            </div>
+                                        </div>
+                                        <div style={t.LoaderTitle}>Analyzing your media...</div>
+                                        <div style={t.LoaderSub}>Fetching formats, resolutions, and audio tracks</div>
+                                        @go(if dl.Data.URLInput != "" {
+                                                <div style={t.LoaderUrlPill}>{dl.Data.URLInput}</div>
+									})
+                                        <div style={t.LoaderSkeleton} aria-hidden="true">
+                                            <div style={t.LoaderShimmer}></div>
+                                            <div style={t.LoaderShimmerSm}></div>
+                                        </div>
+                                    </div>
+						} else if dl.Data.ErrMsg != "" {
+                                    <div id="state-error" style={t.ErrorBox}>
+                                        <div style={t.ErrorIconWrap} aria-hidden="true">
+                                            <X size={24} />
+                                        </div>
+                                        <div style={t.ErrorTitle}>Could not load media</div>
+                                        <div style={t.ErrorMsg}>{dl.Data.ErrMsg}</div>
+                                        <button type="button" style={t.ErrorCloseBtn} onClick={dl.Actions.CloseOverlay}>Close</button>
+                                    </div>
+						} else if info != nil {
+                                    <div id="state-result" style={t.StateResult}>
+                                        <div style={t.VideoCard}>
+                                            <ClipPanel
+                                                thumbnail={info.Thumbnail}
+                                                mediaURL={info.URL}
+                                                currentKind={dl.Data.CurrentKind}
+                                                durationSec={durationSec}
+                                                ytID={ytID}
+                                                clipEnabled={dl.Data.ClipEnabled}
+                                                clipPreviewOpen={dl.Data.ClipPreviewOpen}
+                                                clipStartStr={dl.Data.ClipStartStr}
+                                                clipEndStr={dl.Data.ClipEndStr}
+                                                clipGIF={dl.Data.ClipGIF}
+                                                clip={clip}
+                                                onToggleClip={dl.Actions.ToggleClip}
+                                                onTogglePreview={dl.Actions.TogglePreview}
+                                                onSliderStart={dl.Actions.OnSliderStart}
+                                                onSliderEnd={dl.Actions.OnSliderEnd}
+                                                onStartInput={dl.Actions.SetClipStart}
+                                                onEndInput={dl.Actions.SetClipEnd}
+                                                onToggleGIF={dl.Actions.ToggleGIF}
+                                            />
+
+                                            <div style={t.VideoMeta}>
+                                                <div style={t.VideoTitle}>{func() string {
+											if info.Title != "" {
+												return info.Title
+											}
+											return "Untitled"
+										}()}</div>
+                                                <div style={t.VideoAuthor}>{store.AuthorLine(info.Author, durationSec)}</div>
+
+                                                <FormatPicker
+                                                    kinds={kinds}
+                                                    currentKind={dl.Data.CurrentKind}
+                                                    selectedFormatID={dl.Data.SelectedFormatID}
+                                                    filteredFormats={filteredFormats}
+                                                    subtitles={info.Subtitles}
+                                                    clipRatio={clip.Ratio}
+                                                    onSelectKind={dl.Actions.SelectKind}
+                                                    onSelectFormat={dl.Actions.SelectFormat}
+                                                />
+
+                                                <DownloadProgress
+                                                    dlState={dl.Data.DLState}
+                                                    dlProgress={dl.Data.DLProgress}
+                                                    dlTitle={dl.Data.DLTitle}
+                                                    dlDetail={dl.Data.DLDetail}
+                                                    dlFileURL={dl.Data.DLFileURL}
+                                                    canDownload={dl.Data.SelectedFormatID != ""}
+                                                    onStart={dl.Actions.StartDownload}
+                                                    onCancel={dl.Actions.CancelDownload}
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+						})
+                        </div>
+                    </div>
+			})
+        </div>
+    )
+}
