@@ -358,7 +358,7 @@ var Downloader = flow.DefineWithActions("downloader", DownloaderState{
 			})
 
 			go func() {
-				ticker := time.NewTicker(700 * time.Millisecond)
+				ticker := time.NewTicker(350 * time.Millisecond)
 				defer ticker.Stop()
 				for range ticker.C {
 					state := ctrl.Get()

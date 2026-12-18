@@ -436,16 +436,28 @@ func DescribeJob(snap jobs.Snapshot, formatID string, hasClip, isGIF bool) (stri
 	}
 	if snap.Phase == "converting" {
 		if hasClip && isGIF {
-			return "Almost done...", "Converting your clip to a GIF."
+			return fmt.Sprintf("Converting to GIF · %d%%", int(snap.Progress)), "Creating your animated GIF."
 		}
 		target := "MP3"
 		if formatID == "audio-m4a" {
 			target = "M4A"
 		}
-		return "Almost done...", "Converting the audio to " + target + "."
+		return fmt.Sprintf("Converting audio · %d%%", int(snap.Progress)), "Converting the audio to " + target + "."
 	}
 	if snap.Phase == "merging" {
-		return "Almost done...", "Joining the video and sound together."
+		return fmt.Sprintf("Merging streams · %d%%", int(snap.Progress)), "Joining the video and sound together."
+	}
+	if snap.Phase == "connecting" {
+		return fmt.Sprintf("Connecting to source · %d%%", int(snap.Progress)), "Fetching media page details..."
+	}
+	if snap.Phase == "resolving" {
+		return fmt.Sprintf("Resolving stream · %d%%", int(snap.Progress)), "Extracting direct stream URL & formats..."
+	}
+	if snap.Phase == "starting_dl" {
+		return fmt.Sprintf("Starting download · %d%%", int(snap.Progress)), "Stream ready, beginning transfer..."
+	}
+	if snap.Total == 0 && snap.Phase == "" {
+		return fmt.Sprintf("Initializing · %d%%", int(snap.Progress)), "Starting downloader engine..."
 	}
 	merged := strings.Contains(formatID, "+")
 	title := "Getting your clip ready"
