@@ -1,7 +1,6 @@
 mod pages
 
 from "ui" use {
-	HeroSearch,
 	Marquee,
 	ClipPanel,
 	FormatPicker,
@@ -117,28 +116,6 @@ export component Home(nav *router.Nav) {
 				selectedFormatID = store.PickDefaultFormat(res, currentKind)
 			})
 		}(norm)
-	}
-
-	handleSubmit := func() {
-		if strings.TrimSpace(urlInput) == "" || loading {
-			return
-		}
-		runLookup(urlInput)
-	}
-
-	handlePaste := func(clipText string) {
-		trimmed := strings.TrimSpace(clipText)
-		if trimmed == "" {
-			return
-		}
-		if extracted := store.ExtractURL(trimmed); extracted != "" {
-			urlInput = extracted
-		} else {
-			urlInput = trimmed
-		}
-		if strings.HasPrefix(strings.ToLower(urlInput), "http://") || strings.HasPrefix(strings.ToLower(urlInput), "https://") {
-			runLookup(urlInput)
-		}
 	}
 
 	selectKind := func(kind string) {
@@ -285,8 +262,6 @@ export component Home(nav *router.Nav) {
 		}
 	}
 
-	handleInput := func(v string) { urlInput = v }
-	handleClear := func() { urlInput = "" }
 	toggleClip := func() {
 		clipEnabled = !clipEnabled
 		clearIdleDownload()
@@ -299,6 +274,38 @@ export component Home(nav *router.Nav) {
 		clearIdleDownload()
 	}
 
+	submitForm := func() {
+		if loading {
+			return
+		}
+		runLookup(urlInput)
+	}
+
+	pasteFromClipboard := func() {
+		clipText := @js[string](navigator.clipboard.readText().catch(() => ""))
+		trimmed := strings.TrimSpace(clipText)
+		if trimmed == "" {
+			return
+		}
+		if extracted := store.ExtractURL(trimmed); extracted != "" {
+			urlInput = extracted
+		} else {
+			urlInput = trimmed
+		}
+		if strings.HasPrefix(strings.ToLower(urlInput), "http://") || strings.HasPrefix(strings.ToLower(urlInput), "https://") {
+			runLookup(urlInput)
+		}
+	}
+
+	trySample := func(sample string) {
+		urlInput = sample
+		runLookup(sample)
+	}
+
+	clearInput := func() {
+		urlInput = ""
+	}
+
 	if !initialized {
 		initialized = true
 		shared := store.ExtractURL(nav.Query("url"))
@@ -306,21 +313,63 @@ export component Home(nav *router.Nav) {
 			shared = store.ExtractURL(nav.Query("text"))
 		}
 		if shared != "" {
+			urlInput = shared
 			runLookup(shared)
 		}
 	}
 
     return (
-        <div>
-            <HeroSearch
-                urlInput={urlInput}
-                loading={loading}
-                onInput={handleInput}
-                onSubmit={handleSubmit}
-                onPaste={handlePaste}
-                onClear={handleClear}
-                onSample={runLookup}
-            />
+        <div class="home-page">
+            <header class="hero">
+                <h1>
+                    Download Any <span class="rotator-container"><span class="rotator-word active">Video</span></span>
+                    <span class="hero-sq hero-sq-1"><img src="/static/sq-video.jpg" alt="" /></span>
+                    <br />Anywhere <span class="hero-sq hero-sq-2"><img src="/static/sq-audio.jpg" alt="" /></span>
+                </h1>
+                <p>Paste a link from YouTube, TikTok, Instagram, Twitter, Facebook, LinkedIn, and more. Download crisp video, audio, or photos in seconds.</p>
+
+                <form class="input-wrap" onSubmit={submitForm}>
+                    <div class="input-inner">
+                        <input
+                            id="urlInput"
+                            type="url"
+                            bind:live={urlInput}
+                            placeholder="Paste a link from any site..."
+                            autocomplete="off"
+                            spellcheck="false"
+                            aria-label="Paste a media link"
+                        />
+                        @go(if strings.TrimSpace(urlInput) == "" {
+                                <button type="button" class="btn-paste" aria-label="Paste from clipboard" title="Paste link" onClick={pasteFromClipboard}>
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                                        <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                                    </svg>
+                                </button>
+						} else {
+                                <button type="button" class="btn-clear" aria-label="Clear input" onClick={clearInput}>
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                                    </svg>
+                                </button>
+						})
+                    </div>
+                    <button type="submit" class="btn-primary" id="fetchBtn" disabled={loading}>
+                        @go(if loading {
+                                <span class="btn-spinner" aria-hidden="true"></span>
+                                <span>Fetching...</span>
+						} else {
+                                <span>Get Formats</span>
+						})
+                    </button>
+                </form>
+
+                <div class="sample-row">
+                    <span>Ad-free · Auto-deletes in 10m ·</span>
+                    <button type="button" class="sample-link" onClick={() => trySample("https://www.youtube.com/watch?v=krDWc30PAGg")}>Try sample video</button>
+                </div>
+            </header>
 
             <Marquee />
 

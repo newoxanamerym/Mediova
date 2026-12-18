@@ -1490,3 +1490,128 @@ body {
 .btn-paste[hidden] {
     display: none !important;
 }
+
+.app-shell {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--bg);
+  color: var(--text);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.main-shell {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.main-shell > div,
+.home-page {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+  padding: 7px 13px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.theme-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.app-shell.theme-light {
+  color-scheme: light;
+  --bg: #f8fafc;
+  --surface: rgba(255, 255, 255, 0.92);
+  --surface2: rgba(241, 245, 249, 0.9);
+  --border: rgba(15, 23, 42, 0.12);
+  --accent: #0f172a;
+  --accent2: #475569;
+  --accent-glow: rgba(15, 23, 42, 0.06);
+  --text: #0f172a;
+  --muted: #64748b;
+}
+
+.app-shell.theme-light .theme-toggle-btn {
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+
+.app-shell.theme-light .theme-toggle-btn:hover {
+  background: rgba(15, 23, 42, 0.12);
+}
+
+.app-shell.theme-light .brand-link,
+.app-shell.theme-light .hero h1,
+.app-shell.theme-light .video-title,
+.app-shell.theme-light .supporters-heading {
+  color: #0f172a;
+}
+
+.app-shell.theme-light .input-wrap {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.15);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+}
+
+.app-shell.theme-light .input-wrap input {
+  color: #0f172a;
+}
+
+.app-shell.theme-light .btn-clear,
+.app-shell.theme-light .btn-paste {
+  background: rgba(15, 23, 42, 0.08);
+  color: #475569;
+}
+
+.app-shell.theme-light .btn-clear:hover,
+.app-shell.theme-light .btn-paste:hover {
+  background: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+
+.app-shell.theme-light .marquee-wrapper {
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+.app-shell.theme-light .marquee-item {
+  color: #475569;
+}
+
+.app-shell.theme-light .video-card,
+.app-shell.theme-light .format-option,
+.app-shell.theme-light .supporter-item,
+.app-shell.theme-light .dl-progress {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+}
+
+.app-shell.theme-light .format-option.selected {
+  border-color: #dc2626;
+  background: rgba(220, 38, 38, 0.06);
+}
+
+.app-shell.theme-light .site-footer {
+  color: #64748b;
+}
