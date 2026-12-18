@@ -1,4 +1,4 @@
-name: Build & Verify Mediova
+name: Build & Deploy Mediova
 
 on:
   push:
@@ -30,9 +30,20 @@ jobs:
       - name: Build Mediova binary
         run: govex build -o mediova
 
-      - name: Build Docker image
+      - name: Build Docker image (PR check)
+        if: github.event_name == 'pull_request'
         uses: docker/build-push-action@v6
         with:
           context: .
           push: false
           tags: mediova:latest
+
+      - name: Setup flyctl
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy to Fly.io
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+        run: flyctl deploy --remote-only --ha=false
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
