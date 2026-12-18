@@ -1,0 +1,251 @@
+package ytdlp
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"log"
+	"net/url"
+	"os"
+	"os/exec"
+	"regexp"
+	"strconv"
+	"strings"
+	"time"
+
+	"saveit-govex/utils"
+)
+
+// ProgressPrefix marks our machine-readable progress lines on yt-dlp's output.
+const ProgressPrefix = "SAVEIT_PROGRESS "
+
+const progressTemplate = "download:" + ProgressPrefix +
+	"%(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s " +
+	"%(progress.speed)s %(progress.eta)s"
+
+// concurrentFragments is deliberately modest. The old value (up to 64) gave each
+// download dozens of threads and buffers, and a couple of parallel downloads were
+// enough to get yt-dlp OOM-killed ("signal: killed") on a small container.
+func concurrentFragments() string {
+	if v, err := strconv.Atoi(os.Getenv("YTDLP_CONCURRENT_FRAGMENTS")); err == nil && v > 0 && v <= 32 {
+		return strconv.Itoa(v)
+	}
+	return "4"
+}
+
+func commonArgs() []string {
+	args := append(append([]string{}, jsRuntimeArgs()...), cookieArgs()...)
+	args = append(args, potArgs()...)
+	return append(args,
+		"--remote-components", "ejs:github",
+		"--no-playlist",
+		"--no-warnings",
+		// No --user-agent override: yt-dlp sends the right one per YouTube client, and a
+		// stale fixed browser string (worse, mismatched with cookies) looks like a bot.
+		"--add-headers", "Accept-Language:en-US,en;q=0.9",
+		"--no-check-certificates",
+	)
+}
+
+func proxyArgs() []string {
+	if p := strings.TrimSpace(os.Getenv("YTDLP_PROXY_URL")); p != "" {
+		return []string{"--proxy", p}
+	}
+	if p := strings.TrimSpace(os.Getenv("DATAIMPULSE_PROXY_URL")); p != "" {
+		return []string{"--proxy", p}
+	}
+	return nil
+}
+
+func downloadProxyArgs() []string {
+	if p := strings.TrimSpace(os.Getenv("YTDLP_DOWNLOAD_PROXY_URL")); p != "" {
+		return []string{"--proxy", p}
+	}
+	if strings.ToLower(strings.TrimSpace(os.Getenv("YTDLP_PROXY_DOWNLOADS"))) == "true" {
+		return proxyArgs()
+	}
+	return nil
+}
+
+// ProxyDownloadsEnabled reports whether media downloads can fall back to a proxy.
+func ProxyDownloadsEnabled() bool {
+	return len(downloadProxyArgs()) > 0
+}
+
+// IsYouTubeURL reports whether rawURL points to YouTube (which blocks
+// datacenter IPs on media downloads).
+func IsYouTubeURL(rawURL string) bool {
+	u, err := url.Parse(rawURL)
+	if err != nil {
+		return false
+	}
+	host := strings.ToLower(u.Hostname())
+	return host == "youtube.com" || strings.HasSuffix(host, ".youtube.com") ||
+		host == "youtu.be" || strings.HasSuffix(host, ".youtu.be")
+}
+
+func fetchInfoArgs() []string {
+	return append([]string{
+		"-j",
+		"--skip-download",
+		"--socket-timeout", "8",
+		"--retries", "1",
+		"--extractor-retries", "1",
+	}, commonArgs()...)
+}
+
+func execFetchInfo(ctx context.Context, videoURL string, proxy []string) ([]byte, error) {
+	args := append(fetchInfoArgs(), proxy...)
+	args = append(args, "--", videoURL)
+	cmd := exec.CommandContext(ctx, "yt-dlp", args...)
+	utils.KillGroup(cmd)
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
+	if err != nil {
+		if ctx.Err() != nil {
+			return nil, errors.New("timed out fetching video info")
+		}
+		return nil, errors.New(lastErrorLine(stderr.String()))
+	}
+	return out, nil
+}
+
+func FetchInfo(ctx context.Context, videoURL string) ([]byte, error) {
+	proxy := proxyArgs()
+	if len(proxy) > 0 {
+		directCtx, directCancel := context.WithTimeout(ctx, 8*time.Second)
+		out, err := execFetchInfo(directCtx, videoURL, nil)
+		directCancel()
+		if err == nil && len(out) > 0 {
+			return out, nil
+		}
+		log.Printf("[yt-dlp] direct info fetch failed (%v), falling back to proxy", err)
+	}
+	return execFetchInfo(ctx, videoURL, proxy)
+}
+
+// DownloadOpts describes one media download job. Section, when set, is a
+// yt-dlp --download-sections value such as "*30-75" that cuts the output to a
+// time range while downloading. AudioFormat, when set ("mp3" or "m4a"), makes
+// yt-dlp fetch the best audio stream and convert it with ffmpeg instead of
+// using FormatID as a selector.
+type DownloadOpts struct {
+	URL         string
+	FormatID    string
+	OutTemplate string
+	Section     string
+	AudioFormat string
+	UseProxy    bool
+}
+
+// DownloadArgs builds the yt-dlp arguments for a background download job.
+func DownloadArgs(o DownloadOpts) []string {
+	selector := o.FormatID
+	if o.AudioFormat != "" {
+		selector = "bestaudio/best"
+	}
+	args := []string{
+		"-f", selector,
+		"--concurrent-fragments", concurrentFragments(),
+		"--no-mtime",
+		"--retries", "5",
+		"--fragment-retries", "5",
+		"--http-chunk-size", "10M",
+		"--newline",
+		"--progress",
+		"--progress-delta", "0.5",
+		"--progress-template", progressTemplate,
+		"-o", o.OutTemplate,
+	}
+	if o.Section != "" {
+		args = append(args, "--download-sections", o.Section)
+	}
+	if o.AudioFormat != "" {
+		args = append(args, "--extract-audio", "--audio-format", o.AudioFormat, "--audio-quality", "0")
+		// Stream-copied cuts on WebM/Opus land on cluster boundaries and can
+		// include several extra seconds. The output is re-encoded anyway, so
+		// let yt-dlp make the cut exact when a converted job is also clipped.
+		if o.Section != "" {
+			args = append(args, "--force-keyframes-at-cuts")
+		}
+	}
+	if o.AudioFormat == "" && strings.Contains(o.FormatID, "+") {
+		args = append(args, "--merge-output-format", "mp4")
+	}
+	args = append(args, commonArgs()...)
+	if o.UseProxy {
+		args = append(args, downloadProxyArgs()...)
+	}
+	return append(args, "--", o.URL)
+}
+
+// SubtitleArgs builds yt-dlp arguments for fetching one caption track as SRT.
+// No media is downloaded; ffmpeg converts whatever the site serves (usually
+// VTT) so the file opens in every player and phone.
+func SubtitleArgs(videoURL, lang string, auto bool, outTemplate string, useProxy bool) []string {
+	args := []string{
+		"--skip-download",
+		"--sub-langs", lang,
+		"--sub-format", "srt/vtt/best",
+		"--convert-subs", "srt",
+		"--retries", "3",
+		"-o", outTemplate,
+	}
+	if auto {
+		args = append(args, "--write-auto-subs")
+	} else {
+		args = append(args, "--write-subs")
+	}
+	args = append(args, commonArgs()...)
+	if useProxy {
+		args = append(args, proxyArgs()...)
+	}
+	return append(args, "--", videoURL)
+}
+
+var errPrefix = regexp.MustCompile(`^ERROR:\s*(\[[^\]]+\]\s*)?([A-Za-z0-9_-]+:\s*)?`)
+
+// CleanError turns a raw yt-dlp "ERROR: [youtube] abc: Video unavailable" line
+// into something presentable to users.
+func CleanError(line string) string {
+	msg := strings.TrimSpace(errPrefix.ReplaceAllString(line, ""))
+	lower := strings.ToLower(msg)
+	switch {
+	case strings.Contains(lower, "no video formats found"), strings.Contains(lower, "no video could be found"):
+		return "No video was found at this link. It might be a photo post, carousel, or text update."
+	case strings.Contains(lower, "sign in to confirm"), strings.Contains(lower, "not a bot"), strings.Contains(lower, "account authentication is required"), strings.Contains(lower, "login required"):
+		return "This platform requires account authentication or is blocking automated requests."
+	case strings.Contains(lower, "unsupported url"):
+		return "This link format is not supported or the post is private."
+	case strings.Contains(lower, "private"):
+		return "This video is private."
+	case strings.Contains(lower, "age-restricted"), strings.Contains(lower, "confirm your age"):
+		return "This video is age-restricted and can't be downloaded."
+	case strings.Contains(lower, "requested format is not available"):
+		return "That quality is no longer available. Fetch the formats again and pick another."
+	case strings.Contains(lower, "unavailable"), strings.Contains(lower, "removed"), strings.Contains(lower, "404"):
+		return "This video is unavailable or has been removed."
+	}
+	if msg == "" {
+		return "Could not process this video. Check the link and try again."
+	}
+	if len(msg) > 200 {
+		msg = msg[:200] + "…"
+	}
+	return msg
+}
+
+func lastErrorLine(stderr string) string {
+	lines := strings.Split(strings.TrimSpace(stderr), "\n")
+	for i := len(lines) - 1; i >= 0; i-- {
+		if strings.HasPrefix(lines[i], "ERROR:") {
+			log.Printf("[yt-dlp] %s", lines[i])
+			return CleanError(lines[i])
+		}
+	}
+	if len(lines) > 0 && lines[len(lines)-1] != "" {
+		log.Printf("[yt-dlp] failed without ERROR line: %s", lines[len(lines)-1])
+	}
+	return CleanError("")
+}

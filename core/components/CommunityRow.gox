@@ -1,0 +1,80 @@
+mod ui
+
+import (
+	"fmt"
+	"strings"
+
+	"saveit-govex/core/store"
+)
+
+export component CommunityRow() {
+	state items []store.SupporterItem = nil
+	state loaded = false
+
+	if !loaded {
+		loaded = true
+		go func() {
+			fetched := store.FetchSupporters(ctx.ReqCtx)
+			ctx.Update(func() {
+				items = fetched
+			})
+		}()
+	}
+
+	derived rowClass = func() string {
+		if len(items) == 0 {
+			return "community-row goal-only"
+		}
+		return "community-row"
+	}()
+
+    return (
+        <div class={rowClass}>
+            <div class="goal-col" aria-label="SaveIt funding goal">
+                <iframe
+                    class="goal-frame"
+                    src="https://myhappr.com/embed/samueltuoyo/saveit/goal?text=Keep%20SaveIt%20reliable&color=%23DC2626&textColor=%23FFFFFF&font=Inter&theme=dark&cardBg=%23000000&cardText=%23FFFFFF"
+                    title="SaveIt Goal"
+                    frameborder="0"
+                    scrolling="no"
+                    loading="lazy"></iframe>
+            </div>
+
+            @go(if len(items) > 0 {
+                    <section class="supporters-section">
+                        <h2 class="supporters-heading">Recent supporters</h2>
+                        <div class="supporters-list">
+                            @go(for i, item := range items {
+                                    <div class="supporter-item" key={i}>
+                                        <div class="supporter-head">
+                                            <span class="supporter-name">{func() string {
+										if item.IsAnonymous || strings.TrimSpace(item.SupporterName) == "" {
+											return "Anonymous"
+										}
+										return item.SupporterName
+									}()}</span>
+                                            @go(if item.SmileCount > 0 {
+                                                    <span class="supporter-smiles">{func() string {
+											if item.SmileCount == 1 {
+												return "1 smile"
+											}
+											return fmt.Sprintf("%d smiles", item.SmileCount)
+										}()}</span>
+									})
+                                        </div>
+                                        @go(if strings.TrimSpace(item.Message) != "" {
+                                                <p class="supporter-msg">{strings.TrimSpace(item.Message)}</p>
+								})
+                                        @go(if strings.TrimSpace(item.CreatorReply) != "" {
+                                                <div class="supporter-reply">
+                                                    <span class="supporter-reply-author">Samuel:</span> {strings.TrimSpace(item.CreatorReply)}
+                                                </div>
+								})
+                                    </div>
+						})
+                        </div>
+                    </section>
+			})
+        </div>
+    )
+}
