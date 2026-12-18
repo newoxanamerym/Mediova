@@ -326,57 +326,66 @@ export component Home(nav *router.Nav) {
     return (
         <div style={t.HomePage}>
             <header style={t.Hero}>
-                <h1 style={t.HeroH1}>
-                    Download Any <span>Video</span>
-                    <span style={t.HeroSq}><img src="/static/sq-video.jpg" alt="" style={t.HeroSqImg} /></span>
-                    <br />Anywhere <span style={t.HeroSq}><img src="/static/sq-audio.jpg" alt="" style={t.HeroSqImg} /></span>
-                </h1>
-                <p style={t.HeroP}>Paste a link from YouTube, TikTok, Instagram, Twitter, Facebook, LinkedIn, and more. Download crisp video, audio, or photos in seconds.</p>
+                <div style={t.HeroGrid}>
+                    <div style={t.HeroCopy}>
+                        <div style={t.HeroBadge}>
+                            <span>Pure Go · Fast · Ad-free</span>
+                        </div>
+                        <h1 style={t.HeroH1}>
+                            Download Any <span style={t.HeroAccent}>Video, Audio</span> or Photo, Anywhere.
+                        </h1>
+                        <p style={t.HeroP}>Paste a link from YouTube, TikTok, Instagram, Twitter, Facebook, LinkedIn, and more. Extract crisp video, audio, captions, or photo carousels in seconds.</p>
 
-                <form style={t.InputWrap} onSubmit={submitForm}>
-                    <div style={t.InputInner}>
-                        <input
-                            id="urlInput"
-                            type="url"
-                            style={t.URLInput}
-                            bind:live={urlInput}
-                            placeholder="Paste a link from any site..."
-                            autocomplete="off"
-                            spellcheck="false"
-                            aria-label="Paste a media link"
-                        />
-                        @go(if strings.TrimSpace(urlInput) == "" {
-                                <button type="button" style={t.IconBtn} aria-label="Paste from clipboard" title="Paste link" onClick={pasteFromClipboard}>
-                                    <Clipboard size={15} />
-                                </button>
-						} else {
-                                <button type="button" style={t.IconBtn} aria-label="Clear input" onClick={clearInput}>
-                                    <X size={15} />
-                                </button>
-						})
+                        <form style={t.InputWrap} onSubmit={submitForm}>
+                            <div style={t.InputInner}>
+                                <input
+                                    id="urlInput"
+                                    type="url"
+                                    style={t.URLInput}
+                                    bind:live={urlInput}
+                                    placeholder="Paste a link from any site..."
+                                    autocomplete="off"
+                                    spellcheck="false"
+                                    aria-label="Paste a media link"
+                                />
+                                @go(if strings.TrimSpace(urlInput) == "" {
+                                        <button type="button" style={t.IconBtn} aria-label="Paste from clipboard" title="Paste link" onClick={pasteFromClipboard}>
+                                            <Clipboard size={15} />
+                                        </button>
+								} else {
+                                        <button type="button" style={t.IconBtn} aria-label="Clear input" onClick={clearInput}>
+                                            <X size={15} />
+                                        </button>
+								})
+                            </div>
+                            <button type="submit" style={t.PrimaryBtn} id="fetchBtn" disabled={loading}>
+                                @go(if loading {
+                                        <span style={t.BtnSpinner} aria-hidden="true"></span>
+                                        <span>Fetching...</span>
+								} else {
+                                        <span>Get Formats</span>
+								})
+                            </button>
+                        </form>
+
+                        <div style={t.SampleRow}>
+                            <span>Auto-deletes in 10m ·</span>
+                            <button type="button" style={t.SampleLink} onClick={() => trySample("https://www.youtube.com/watch?v=krDWc30PAGg")}>Try sample video</button>
+                        </div>
+
+                        <div style={t.Disclaimer}>
+                            <span style={t.DisclaimerIcon} aria-hidden="true">
+                                <Shield size={15} />
+                            </span>
+                            <span>
+                                <strong>Disclaimer:</strong> By pasting a link and downloading media, you confirm you have the right to access it and accept full responsibility for complying with copyright laws and platform terms of service. This tool is provided as-is with no liability for user actions.
+                            </span>
+                        </div>
                     </div>
-                    <button type="submit" style={t.PrimaryBtn} id="fetchBtn" disabled={loading}>
-                        @go(if loading {
-                                <span style={t.BtnSpinner} aria-hidden="true"></span>
-                                <span>Fetching...</span>
-						} else {
-                                <span>Get Formats</span>
-						})
-                    </button>
-                </form>
 
-                <div style={t.SampleRow}>
-                    <span>Ad-free · Auto-deletes in 10m ·</span>
-                    <button type="button" style={t.SampleLink} onClick={() => trySample("https://www.youtube.com/watch?v=krDWc30PAGg")}>Try sample video</button>
-                </div>
-
-                <div style={t.Disclaimer}>
-                    <span style={t.DisclaimerIcon} aria-hidden="true">
-                        <Shield size={15} />
-                    </span>
-                    <span>
-                        <strong>Disclaimer:</strong> By pasting a link and downloading media, you confirm you have the right to access it and accept full responsibility for complying with copyright laws and platform terms of service. This tool is provided as-is with no liability for user actions.
-                    </span>
+                    <div style={t.HeroVisual}>
+                        <img src="/public/images/hero-mockup.png" alt="Mediova video, audio and photo downloader preview" style={t.HeroMockup} />
+                    </div>
                 </div>
             </header>
 

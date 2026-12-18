@@ -17,31 +17,31 @@ export component Marquee() {
                 @go(for setIdx := 0; setIdx < 4; setIdx++ {
                         <div style={t.MarqueeSet} aria-hidden={setIdx > 0}>
                             <div style={t.MarqueeItem}>
-                                <Play size={20} />
+                                <span style={t.MarqueeIcon}><Play size={20} /></span>
                                 <span>YouTube</span>
                             </div>
                             <div style={t.MarqueeItem}>
-                                <Headphones size={20} />
+                                <span style={t.MarqueeIcon}><Headphones size={20} /></span>
                                 <span>TikTok</span>
                             </div>
                             <div style={t.MarqueeItem}>
-                                <Camera size={20} />
+                                <span style={t.MarqueeIcon}><Camera size={20} /></span>
                                 <span>Instagram</span>
                             </div>
                             <div style={t.MarqueeItem}>
-                                <AtSign size={20} />
+                                <span style={t.MarqueeIcon}><AtSign size={20} /></span>
                                 <span>Twitter / X</span>
                             </div>
                             <div style={t.MarqueeItem}>
-                                <Briefcase size={20} />
+                                <span style={t.MarqueeIcon}><Briefcase size={20} /></span>
                                 <span>LinkedIn</span>
                             </div>
                             <div style={t.MarqueeItem}>
-                                <Tv size={20} />
+                                <span style={t.MarqueeIcon}><Tv size={20} /></span>
                                 <span>Twitch</span>
                             </div>
                             <div style={t.MarqueeItem}>
-                                <Globe size={20} />
+                                <span style={t.MarqueeIcon}><Globe size={20} /></span>
                                 <span>Facebook</span>
                             </div>
                         </div>

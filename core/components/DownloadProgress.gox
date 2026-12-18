@@ -55,9 +55,9 @@ export component DownloadProgress(
 		return styles.Style{
 			Width:      fmt.Sprintf("%.0f%%", p),
 			Height:     "100%",
-			Bg:         "#dc2626",
 			Radius:     "9999px",
 			Transition: "width 0.3s ease",
+			Extra:      map[string]string{"background": "linear-gradient(90deg, #00d4ff 0%, #0066ff 100%)"},
 		}
 	}()
 

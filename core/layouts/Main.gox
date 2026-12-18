@@ -30,7 +30,9 @@ export component Main() {
     return (
         <div style={t.Shell}>
             <header style={t.Header}>
-                <router.Link to="/" style={t.BrandLink}>Mediova</router.Link>
+                <router.Link to="/" style={t.BrandLink}>
+                    <img src="/public/images/mediova-logo.png" alt="Mediova" style={t.BrandLogo} />
+                </router.Link>
                 <div style={t.HeaderActions}>
                     <button
                         type="button"
