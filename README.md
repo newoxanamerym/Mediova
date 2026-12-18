@@ -35,11 +35,11 @@ govex build -o mediova
 ./mediova
 ```
 
+## Disclaimer
+
+Mediova is provided as-is for personal use with content you own or have permission to download. By submitting a link and downloading media, you accept full responsibility for complying with copyright laws, platform terms of service, and applicable regulations. The author assumes no liability for how downloaded media is used.
+
 ## Inspiration & Credits
 
 **Mediova** is inspired by and adapted from **[SaveIt](https://github.com/samueltuoyo15/SaveIt)** by [Samuel Tuoyo](https://github.com/samueltuoyo15).  
 The backend media extraction (`yt-dlp`, `gallery-dl`, `ffmpeg`, background job queue, Redis cache, and optional Telegram bot) builds on SaveIt's architecture, while the entire web UI, state management, theming, and icons are written with **GoVex** (`.gox` components, `flow` state, `govex/styles`, and `govex-icons`) compiled into a single Go binary.
-
-## Disclaimer
-
-Mediova is provided as-is for personal use with content you own or have permission to download. By submitting a link and downloading media, you accept full responsibility for complying with copyright laws, platform terms of service, and applicable regulations. The author assumes no liability for how downloaded media is used.
