@@ -10,6 +10,7 @@ import (
 export component SupportSection(compact bool = false) {
 	flow th = store.Theme
 	derived t = theme.Get(th.Data.Dark)
+	text := "Be part of the community making this project possible!"
 
 	return (
 		<div>
@@ -21,7 +22,7 @@ export component SupportSection(compact bool = false) {
 						</span>
 						<div style={t.SupportStripCopy}>
 							<span style={t.SupportStripTitle}>Love Mediova? Keep it fast & free!</span>
-							<span style={t.SupportStripSub}>4 people already supported · Help cover servers in 10s</span>
+							<span style={t.SupportStripSub}>{text}</span>
 						</div>
 					</div>
 					<div style={t.SupportStripBtns}>
@@ -58,7 +59,7 @@ export component SupportSection(compact bool = false) {
 					<h2 style={t.SupportTitle}>Keep Mediova fast & free</h2>
 					<span style={t.SupportSocialProof}>
 						<Users size={14} />
-                    <span>Be part of the community making this project possible!</span>					</span>
+                    <span>{text}</span>					</span>
 					<p style={t.SupportSub}>
 						Help cover server & bandwidth costs. Pay instantly with Djamo Mobile Money or use GeniusPay for bank cards.
 					</p>

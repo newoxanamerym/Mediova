@@ -2,9 +2,12 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
 	"embed"
+	"encoding/hex"
 	"io/fs"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -15,9 +18,10 @@ import (
 	"syscall"
 	"time"
 
-	"mediova/core/store"
 	rootpkg "mediova/.gox/gen/__app__"
+	"mediova/core/store"
 	"mediova/internal/cache"
+	"mediova/internal/discord"
 	"mediova/internal/formats"
 	"mediova/internal/handlers"
 	"mediova/internal/jobs"
@@ -54,6 +58,8 @@ func main() {
 	maxDownloads, maxInfo := concurrencyLimits()
 	downloadTTL := time.Duration(envInt("DOWNLOAD_TTL_MIN", 10)) * time.Minute
 
+	discordWebhook := strings.TrimSpace(os.Getenv("DISCORD_WEBHOOK_URL"))
+
 	jobManager, err := jobs.NewManager(jobs.Config{
 		Dir:           envStr("DOWNLOAD_DIR", filepath.Join(os.TempDir(), "saveit")),
 		MaxConcurrent: maxDownloads,
@@ -62,7 +68,15 @@ func main() {
 		AbandonAfter:  2 * time.Minute,
 		MaxDiskBytes:  int64(envInt("DOWNLOAD_MAX_DISK_MB", 512)) << 20,
 		OnComplete: func(mediaURL, format string, size int64) {
-			go redisCache.RecordDownload(utils.PlatformName(mediaURL), downloadKind(format), size)
+			go func() {
+				platform := utils.PlatformName(mediaURL)
+				kind := downloadKind(format)
+				redisCache.RecordDownload(platform, kind, size)
+				if discordWebhook != "" {
+					stats, _ := redisCache.GetStats()
+					discord.NotifyDownload(discordWebhook, platform, kind, size, stats)
+				}
+			}()
 		},
 	})
 	if err != nil {
@@ -104,6 +118,7 @@ func main() {
 		app.StaticFS = subPublic
 	}
 	app.StaticDir = "public"
+	app.Use(trackVisitorsMiddleware(redisCache))
 
 	app.Handle(
 		"/static/",
@@ -152,6 +167,11 @@ func main() {
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+
+	if discordWebhook != "" {
+		go startDailyDiscordReport(ctx, redisCache, discordWebhook)
+		log.Printf("[discord] webhook notifications enabled")
+	}
 
 	log.Printf("Mediova (GoVex) listening on :%s", port)
 	if err := app.ListenAndServeContext(ctx, ":"+port, 10*time.Second); err != nil {
@@ -244,4 +264,64 @@ func withCacheControl(value string, next http.Handler) http.Handler {
 		w.Header().Set("Cache-Control", value)
 		next.ServeHTTP(w, r)
 	})
+}
+
+func trackVisitorsMiddleware(c *cache.Cache) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			p := r.URL.Path
+			if r.Method == http.MethodGet &&
+				!strings.HasPrefix(p, "/public/") &&
+				!strings.HasPrefix(p, "/static/") &&
+				!strings.HasPrefix(p, "/api/") &&
+				!strings.HasPrefix(p, "/ws") &&
+				p != "/health" &&
+				p != "/sw.js" &&
+				p != "/manifest.webmanifest" &&
+				p != "/robots.txt" &&
+				p != "/sitemap.xml" &&
+				p != "/favicon.ico" {
+				ip := clientIP(r)
+				sum := sha256.Sum256([]byte(ip + "|" + r.UserAgent()))
+				hash := hex.EncodeToString(sum[:12])
+				go c.RecordVisit(hash)
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
+func clientIP(r *http.Request) string {
+	if ip := strings.TrimSpace(r.Header.Get("Fly-Client-IP")); ip != "" {
+		return ip
+	}
+	if xff := strings.TrimSpace(r.Header.Get("X-Forwarded-For")); xff != "" {
+		if first, _, ok := strings.Cut(xff, ","); ok {
+			return strings.TrimSpace(first)
+		}
+		return xff
+	}
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err == nil {
+		return host
+	}
+	return r.RemoteAddr
+}
+
+func startDailyDiscordReport(ctx context.Context, c *cache.Cache, webhookURL string) {
+	for {
+		now := time.Now().UTC()
+		nextMidnight := time.Date(now.Year(), now.Month(), now.Day()+1, 0, 0, 5, 0, time.UTC)
+		timer := time.NewTimer(time.Until(nextMidnight))
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return
+		case <-timer.C:
+			day := time.Now().UTC().Add(-24 * time.Hour).Format("2006-01-02")
+			if stats, err := c.GetStats(); err == nil {
+				discord.NotifyDailySummary(webhookURL, day, stats)
+			}
+		}
+	}
 }

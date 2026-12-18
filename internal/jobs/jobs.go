@@ -157,11 +157,23 @@ func (j *Job) Snapshot() Snapshot {
 	switch {
 	case j.status == StatusDone:
 		s.Progress = 100
+	case j.phase == "merging" || j.phase == "converting":
+		s.Progress = 95
 	case j.total > 0:
-		s.Progress = float64(j.dl) * 100 / float64(j.total)
-		if s.Progress > 100 {
-			s.Progress = 100
+		// Map real byte transfer into 18%..94% so resolving (0..18%) and post-processing (95..100%) are visibly distinct.
+		pct := 18 + float64(j.dl)*76/float64(j.total)
+		if pct > 94 {
+			pct = 94
 		}
+		s.Progress = pct
+	case j.phase == "starting_dl":
+		s.Progress = 18
+	case j.phase == "resolving":
+		s.Progress = 12
+	case j.phase == "connecting":
+		s.Progress = 5
+	case j.status == StatusRunning:
+		s.Progress = 2
 	}
 	return s
 }
@@ -600,6 +612,29 @@ func (m *Manager) handleLine(j *Job, line string) bool {
 		j.speed, _ = strconv.ParseFloat(f[3], 64)
 		j.eta = parseInt(f[4])
 		j.phase = "downloading"
+		j.mu.Unlock()
+		return true
+	case strings.Contains(line, "Extracting URL"), strings.Contains(line, "Downloading webpage"):
+		j.mu.Lock()
+		if j.phase == "" {
+			j.phase = "connecting"
+		}
+		j.mu.Unlock()
+		return true
+	case strings.Contains(line, "Downloading player"), strings.Contains(line, "player API JSON"),
+		strings.Contains(line, "client config"), strings.Contains(line, "Solving"),
+		strings.Contains(line, "challenge"), strings.Contains(line, "m3u8"):
+		j.mu.Lock()
+		if j.phase == "" || j.phase == "connecting" {
+			j.phase = "resolving"
+		}
+		j.mu.Unlock()
+		return true
+	case strings.HasPrefix(line, "[info]"), strings.HasPrefix(line, "[download] Destination:"):
+		j.mu.Lock()
+		if j.phase == "" || j.phase == "connecting" || j.phase == "resolving" {
+			j.phase = "starting_dl"
+		}
 		j.mu.Unlock()
 		return true
 	case strings.HasPrefix(line, "[Merger]"), strings.HasPrefix(line, "[VideoRemuxer]"),

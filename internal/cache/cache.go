@@ -73,14 +73,16 @@ func (c *Cache) Close() error {
 	return c.rdb.Close()
 }
 
-// Stats holds aggregate download metrics stored in Redis.
+// Stats holds aggregate download and visitor metrics stored in Redis.
 type Stats struct {
-	TotalDownloads  int64            `json:"total_downloads"`
-	TotalBytes      int64            `json:"total_bytes"`
-	ByPlatform      map[string]int64 `json:"by_platform"`
-	BytesByPlatform map[string]int64 `json:"bytes_by_platform"`
-	ByKind          map[string]int64 `json:"by_kind"`
-	Daily           map[string]int64 `json:"daily"`
+	TotalDownloads   int64            `json:"total_downloads"`
+	TotalBytes       int64            `json:"total_bytes"`
+	UniqueUsersToday int64            `json:"unique_users_today"`
+	UniqueUsersTotal int64            `json:"unique_users_total"`
+	ByPlatform       map[string]int64 `json:"by_platform"`
+	BytesByPlatform  map[string]int64 `json:"bytes_by_platform"`
+	ByKind           map[string]int64 `json:"by_kind"`
+	Daily            map[string]int64 `json:"daily"`
 }
 
 const (
@@ -89,7 +91,27 @@ const (
 	statsPlatformBytesKey = "saveit:stats:platform_bytes"
 	statsKindsKey         = "saveit:stats:kinds"
 	statsDailyKey         = "saveit:stats:daily"
+	statsUsersAllKey      = "saveit:stats:users:all"
+	statsUsersDayPrefix   = "saveit:stats:users:"
 )
+
+// RecordVisit tracks an anonymized visitor hash in daily and all-time HyperLogLogs.
+func (c *Cache) RecordVisit(visitorHash string) {
+	if c == nil || c.rdb == nil || strings.TrimSpace(visitorHash) == "" {
+		return
+	}
+	day := time.Now().UTC().Format("2006-01-02")
+	dayKey := statsUsersDayPrefix + day
+
+	ctx, cancel := context.WithTimeout(c.ctx, 2*time.Second)
+	defer cancel()
+
+	pipe := c.rdb.Pipeline()
+	pipe.PFAdd(ctx, dayKey, visitorHash)
+	pipe.Expire(ctx, dayKey, 90*24*time.Hour)
+	pipe.PFAdd(ctx, statsUsersAllKey, visitorHash)
+	_, _ = pipe.Exec(ctx)
+}
 
 // RecordDownload increments aggregate Redis counters for a completed download.
 // Errors are ignored so stats never disrupt downloads.
@@ -126,24 +148,29 @@ func (c *Cache) GetStats() (*Stats, error) {
 	ctx, cancel := context.WithTimeout(c.ctx, 3*time.Second)
 	defer cancel()
 
+	day := time.Now().UTC().Format("2006-01-02")
 	pipe := c.rdb.Pipeline()
 	totalsCmd := pipe.HGetAll(ctx, statsTotalsKey)
 	platCmd := pipe.HGetAll(ctx, statsPlatformsKey)
 	platBytesCmd := pipe.HGetAll(ctx, statsPlatformBytesKey)
 	kindsCmd := pipe.HGetAll(ctx, statsKindsKey)
 	dailyCmd := pipe.HGetAll(ctx, statsDailyKey)
+	usersTodayCmd := pipe.PFCount(ctx, statsUsersDayPrefix+day)
+	usersTotalCmd := pipe.PFCount(ctx, statsUsersAllKey)
 	if _, err := pipe.Exec(ctx); err != nil {
 		return nil, err
 	}
 
 	totals := parseIntMap(totalsCmd.Val())
 	return &Stats{
-		TotalDownloads:  totals["downloads"],
-		TotalBytes:      totals["bytes"],
-		ByPlatform:      parseIntMap(platCmd.Val()),
-		BytesByPlatform: parseIntMap(platBytesCmd.Val()),
-		ByKind:          parseIntMap(kindsCmd.Val()),
-		Daily:           parseIntMap(dailyCmd.Val()),
+		TotalDownloads:   totals["downloads"],
+		TotalBytes:       totals["bytes"],
+		UniqueUsersToday: usersTodayCmd.Val(),
+		UniqueUsersTotal: usersTotalCmd.Val(),
+		ByPlatform:       parseIntMap(platCmd.Val()),
+		BytesByPlatform:  parseIntMap(platBytesCmd.Val()),
+		ByKind:           parseIntMap(kindsCmd.Val()),
+		Daily:            parseIntMap(dailyCmd.Val()),
 	}, nil
 }
 
