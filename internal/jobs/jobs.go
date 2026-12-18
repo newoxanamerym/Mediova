@@ -27,9 +27,9 @@ import (
 	"sync"
 	"time"
 
-	"saveit-govex/internal/formats"
-	"saveit-govex/internal/gallerydl"
-	"saveit-govex/internal/ytdlp"
+	"mediova/internal/formats"
+	"mediova/internal/gallerydl"
+	"mediova/internal/ytdlp"
 )
 
 type Status string

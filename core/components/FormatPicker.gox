@@ -1,9 +1,9 @@
 mod ui
 
 import (
-	"saveit-govex/core/store"
-	"saveit-govex/core/theme"
-	"saveit-govex/internal/formats"
+	"mediova/core/store"
+	"mediova/core/theme"
+	"mediova/internal/formats"
 	"govex/styles"
 )
 

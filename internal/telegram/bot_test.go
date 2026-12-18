@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"saveit-govex/internal/jobs"
+	"mediova/internal/jobs"
 )
 
 // fakeAPI is a stand-in for api.telegram.org. It hands out queued updates on

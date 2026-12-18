@@ -18,9 +18,9 @@ import (
 	"sync"
 	"time"
 
-	"saveit-govex/internal/formats"
-	"saveit-govex/internal/jobs"
-	"saveit-govex/utils"
+	"mediova/internal/formats"
+	"mediova/internal/jobs"
+	"mediova/utils"
 )
 
 type Config struct {

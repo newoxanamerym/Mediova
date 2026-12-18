@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"saveit-govex/internal/formats"
-	"saveit-govex/internal/jobs"
+	"mediova/internal/formats"
+	"mediova/internal/jobs"
 )
 
 // KindFlags summarizes which media tabs are available for a VideoInfo.

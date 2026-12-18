@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"sync"
 
-	"saveit-govex/internal/cache"
-	"saveit-govex/internal/jobs"
+	"mediova/internal/cache"
+	"mediova/internal/jobs"
 )
 
 type Handler struct {

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"saveit-govex/internal/gallerydl"
+	"mediova/internal/gallerydl"
 )
 
 func TestParseInfoOneOptionPerHeight(t *testing.T) {

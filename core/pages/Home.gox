@@ -7,17 +7,17 @@ from "ui" use {
 	DownloadProgress,
 	CommunityRow,
 }
-from "icons" use { Clipboard, X }
+from "icons" use { Clipboard, X, Shield }
 
 import (
 	"strconv"
 	"strings"
 	"time"
 
-	"saveit-govex/core/store"
-	"saveit-govex/core/theme"
-	"saveit-govex/internal/formats"
-	"saveit-govex/internal/jobs"
+	"mediova/core/store"
+	"mediova/core/theme"
+	"mediova/internal/formats"
+	"mediova/internal/jobs"
 	"govex/router"
 )
 
@@ -368,6 +368,15 @@ export component Home(nav *router.Nav) {
                 <div style={t.SampleRow}>
                     <span>Ad-free · Auto-deletes in 10m ·</span>
                     <button type="button" style={t.SampleLink} onClick={() => trySample("https://www.youtube.com/watch?v=krDWc30PAGg")}>Try sample video</button>
+                </div>
+
+                <div style={t.Disclaimer}>
+                    <span style={t.DisclaimerIcon} aria-hidden="true">
+                        <Shield size={15} />
+                    </span>
+                    <span>
+                        <strong>Disclaimer:</strong> By pasting a link and downloading media, you confirm you have the right to access it and accept full responsibility for complying with copyright laws and platform terms of service. This tool is provided as-is with no liability for user actions.
+                    </span>
                 </div>
             </header>
 

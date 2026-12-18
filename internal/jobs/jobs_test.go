@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"saveit-govex/internal/formats"
+	"mediova/internal/formats"
 )
 
 func TestHandleLineParsesProgress(t *testing.T) {

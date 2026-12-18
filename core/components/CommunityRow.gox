@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"saveit-govex/core/store"
-	"saveit-govex/core/theme"
+	"mediova/core/store"
+	"mediova/core/theme"
 	"govex/styles"
 )
 

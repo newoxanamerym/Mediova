@@ -3,8 +3,8 @@ mod layouts
 from "icons" use { Sun, Moon, HeartHandshake, Send, Code }
 
 import (
-	"saveit-govex/core/store"
-	"saveit-govex/core/theme"
+	"mediova/core/store"
+	"mediova/core/theme"
 	"govex/router"
 )
 
@@ -30,7 +30,7 @@ export component Main() {
     return (
         <div style={t.Shell}>
             <header style={t.Header}>
-                <router.Link to="/" style={t.BrandLink}>SaveIt</router.Link>
+                <router.Link to="/" style={t.BrandLink}>Mediova</router.Link>
                 <div style={t.HeaderActions}>
                     <button
                         type="button"
@@ -62,7 +62,7 @@ export component Main() {
                     <span>Telegram Bot</span>
                 </a>
                 <span style={t.FooterSep} aria-hidden="true">·</span>
-                <a href="https://github.com/samueltuoyo15/SaveIt" target="_blank" rel="noopener noreferrer" style={t.FooterLink}>
+                <a href="https://github.com/newoxanamerym/Mediova" target="_blank" rel="noopener noreferrer" style={t.FooterLink}>
                     <Code size={15} />
                     <span>Open source on GitHub</span>
                 </a>

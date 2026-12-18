@@ -3,8 +3,8 @@ mod ui
 from "icons" use { Play, Headphones, Camera, AtSign, Briefcase, Tv, Globe }
 
 import (
-	"saveit-govex/core/store"
-	"saveit-govex/core/theme"
+	"mediova/core/store"
+	"mediova/core/theme"
 )
 
 export component Marquee() {

@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"saveit-govex/internal/gallerydl"
+	"mediova/internal/gallerydl"
 )
 
 // ErrLiveStream is returned when yt-dlp metadata indicates an active livestream.

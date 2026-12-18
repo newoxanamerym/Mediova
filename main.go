@@ -15,15 +15,15 @@ import (
 	"syscall"
 	"time"
 
-	"saveit-govex/core/store"
-	rootpkg "saveit-govex/.gox/gen/__app__"
-	"saveit-govex/internal/cache"
-	"saveit-govex/internal/formats"
-	"saveit-govex/internal/handlers"
-	"saveit-govex/internal/jobs"
-	"saveit-govex/internal/telegram"
-	"saveit-govex/internal/ytdlp"
-	"saveit-govex/utils"
+	"mediova/core/store"
+	rootpkg "mediova/.gox/gen/__app__"
+	"mediova/internal/cache"
+	"mediova/internal/formats"
+	"mediova/internal/handlers"
+	"mediova/internal/jobs"
+	"mediova/internal/telegram"
+	"mediova/internal/ytdlp"
+	"mediova/utils"
 
 	"github.com/joho/godotenv"
 	"github.com/newoxanamerym/GoVex/pkg/server"
@@ -34,7 +34,7 @@ var embeddedPublic embed.FS
 
 func main() {
 	runtime.GOMAXPROCS(runtime.NumCPU())
-	log.Printf("SaveIt (GoVex) starting on %d CPU cores", runtime.NumCPU())
+	log.Printf("Mediova (GoVex) starting on %d CPU cores", runtime.NumCPU())
 
 	if os.Getenv("RAILWAY_ENVIRONMENT") == "" && os.Getenv("DOCKER_ENV") == "" {
 		_ = godotenv.Load()
@@ -90,7 +90,7 @@ func main() {
 	cfg := rootpkg.AppConfig()
 	title := cfg.Title
 	if title == "" {
-		title = "SaveIt | Download Any Video or Audio"
+		title = "Mediova | Download Any Video or Audio"
 	}
 	app := server.NewWithRouter(title, rootpkg.BuildRouter())
 	if cfg.Lang != "" {
@@ -150,7 +150,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	log.Printf("SaveIt (GoVex) listening on :%s", port)
+	log.Printf("Mediova (GoVex) listening on :%s", port)
 	if err := app.ListenAndServeContext(ctx, ":"+port, 10*time.Second); err != nil {
 		log.Fatal(err)
 	}

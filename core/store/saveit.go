@@ -14,11 +14,11 @@ import (
 	"sync"
 	"time"
 
-	"saveit-govex/internal/cache"
-	"saveit-govex/internal/formats"
-	"saveit-govex/internal/handlers"
-	"saveit-govex/internal/jobs"
-	"saveit-govex/utils"
+	"mediova/internal/cache"
+	"mediova/internal/formats"
+	"mediova/internal/handlers"
+	"mediova/internal/jobs"
+	"mediova/utils"
 )
 
 var (

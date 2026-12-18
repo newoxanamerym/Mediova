@@ -176,6 +176,8 @@ type Set struct {
 	SupporterMsg   goxstyles.Style
 	SupporterReply goxstyles.Style
 	NotFoundWrap   goxstyles.Style
+	Disclaimer     goxstyles.Style
+	DisclaimerIcon goxstyles.Style
 }
 
 var (
@@ -897,6 +899,28 @@ func buildSet(p Palette) Set {
 		NotFoundWrap: goxstyles.Style{
 			TextAlign: "center",
 			Padding:   "64px 20px",
+		},
+		Disclaimer: goxstyles.Style{
+			MarginTop:  "16px",
+			MaxWidth:   "620px",
+			Width:      "100%",
+			BoxSizing:  "border-box",
+			Padding:    "10px 14px",
+			Bg:         p.Surface2,
+			Border:     "1px solid " + p.Border,
+			Radius:     "12px",
+			Display:    "flex",
+			AlignItems: "flex-start",
+			Gap:        "10px",
+			TextAlign:  "left",
+			Color:      p.Muted,
+			FontSize:   "0.78rem",
+			Extra:      map[string]string{"line-height": "1.45"},
+		},
+		DisclaimerIcon: goxstyles.Style{
+			FlexShrink: "0",
+			MarginTop:  "2px",
+			Color:      p.Accent,
 		},
 	}
 }

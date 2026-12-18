@@ -1,6 +1,6 @@
 package telegram
 
-import "saveit-govex/internal/jobs"
+import "mediova/internal/jobs"
 
 // Downloads is the slice of the job manager the bot drives. It is an
 // interface so tests can script a job's progress without running yt-dlp.

@@ -5,20 +5,20 @@ from "pages"   use { Home, NotFound }
 
 app {
     lang          = "en"
-    title         = "SaveIt | Download Any Video or Audio"
-    titleTemplate = "%s | SaveIt"
+    title         = "Mediova | Download Any Video or Audio"
+    titleTemplate = "%s | Mediova"
     src           = "./core"
     static        = "./public"
     transitions   = "none"
 
     head (
-        <meta name="description" content="SaveIt. Download videos and extract audio from YouTube, TikTok, Instagram, Twitter, Facebook, LinkedIn, Twitch and more." />
+        <meta name="description" content="Mediova. Download videos and extract audio from YouTube, TikTok, Instagram, Twitter, Facebook, LinkedIn, Twitch and more." />
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="SaveIt | Download Any Video or Audio, Anywhere" />
+        <meta property="og:title" content="Mediova | Download Any Video or Audio, Anywhere" />
         <meta property="og:description" content="Download crisp videos and extract audio from YouTube, TikTok, Instagram, Twitter, Facebook, LinkedIn, and more in seconds." />
         <meta property="og:image" content="/public/sq-video.jpg" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="SaveIt | Download Any Video or Audio, Anywhere" />
+        <meta name="twitter:title" content="Mediova | Download Any Video or Audio, Anywhere" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -28,7 +28,7 @@ app {
         <meta name="theme-color" content="#000000" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="SaveIt" />
+        <meta name="apple-mobile-web-app-title" content="Mediova" />
         <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
     )
 }

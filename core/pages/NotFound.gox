@@ -1,8 +1,8 @@
 mod pages
 
 import (
-	"saveit-govex/core/store"
-	"saveit-govex/core/theme"
+	"mediova/core/store"
+	"mediova/core/theme"
 	"govex/router"
 )
 
@@ -15,7 +15,7 @@ export component NotFound(nav *router.Nav) {
         <div style={t.NotFoundWrap}>
             <h1 style={t.VideoTitle}>404 - Page Not Found</h1>
             <p style={t.VideoAuthor}>The page you are looking for does not exist.</p>
-            <router.Link to="/" style={t.PrimaryBtn}>Back to SaveIt</router.Link>
+            <router.Link to="/" style={t.PrimaryBtn}>Back to Mediova</router.Link>
         </div>
     )
 }

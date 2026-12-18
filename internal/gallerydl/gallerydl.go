@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"saveit-govex/utils"
+	"mediova/utils"
 )
 
 type PhotoItem struct {

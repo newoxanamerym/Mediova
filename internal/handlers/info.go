@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"saveit-govex/internal/formats"
-	"saveit-govex/internal/gallerydl"
-	"saveit-govex/internal/ytdlp"
-	"saveit-govex/utils"
+	"mediova/internal/formats"
+	"mediova/internal/gallerydl"
+	"mediova/internal/ytdlp"
+	"mediova/utils"
 )
 
 type infoCall struct {

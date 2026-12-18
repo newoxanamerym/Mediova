@@ -12,9 +12,9 @@ import (
 	"regexp"
 	"strings"
 
-	"saveit-govex/internal/formats"
-	"saveit-govex/internal/jobs"
-	"saveit-govex/utils"
+	"mediova/internal/formats"
+	"mediova/internal/jobs"
+	"mediova/utils"
 )
 
 var (
