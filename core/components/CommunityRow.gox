@@ -1,85 +1,91 @@
 mod ui
 
 import (
-	"fmt"
-	"strings"
+	"time"
 
 	"mediova/core/store"
 	"mediova/core/theme"
-	"govex/styles"
 )
 
 export component CommunityRow() {
 	flow th = store.Theme
 	derived t = theme.Get(th.Data.Dark)
 
-	state items []store.SupporterItem = nil
-	state loaded = false
+	state pool []store.LiveComment = nil
+	state visible []store.LiveComment = nil
+	state nextIdx = 0
+	state nextSeq = 100
+	state started = false
 
-	if !loaded {
-		loaded = true
+	if !started {
+		started = true
+		shuffled := store.RandomizeSupporters()
+		pool = shuffled
+		initial := make([]store.LiveComment, 0, 4)
+		for i := 0; i < 4 && i < len(shuffled); i++ {
+			initial = append(initial, shuffled[i])
+		}
+		visible = initial
+		nextIdx = 4
+
 		go func() {
-			fetched := store.FetchSupporters(ctx.ReqCtx)
-			ctx.Update(func() {
-				items = fetched
-			})
+			ticker := time.NewTicker(3200 * time.Millisecond)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.ReqCtx.Done():
+					return
+				case <-ticker.C:
+					ctx.Update(func() {
+						if len(pool) == 0 {
+							return
+						}
+						idx := nextIdx % len(pool)
+						next := pool[idx]
+						nextSeq++
+						next.Seq = nextSeq
+						next.TimeAgo = "just now"
+
+						updated := make([]store.LiveComment, 0, 4)
+						updated = append(updated, next)
+						for i := 0; i < len(visible) && i < 3; i++ {
+							updated = append(updated, visible[i])
+						}
+						visible = updated
+						nextIdx++
+					})
+				}
+			}
 		}()
 	}
 
-	derived containerStyle = func() styles.Style {
-		if len(items) == 0 {
-			return t.CommunitySolo
-		}
-		return t.CommunityRow
-	}()
-
     return (
-        <div style={containerStyle}>
-            <div aria-label="SaveIt funding goal">
-                <iframe
-                    style={t.GoalFrame}
-                    src="https://myhappr.com/embed/samueltuoyo/saveit/goal?text=Keep%20SaveIt%20reliable&color=%23DC2626&textColor=%23FFFFFF&font=Inter&theme=dark&cardBg=%23000000&cardText=%23FFFFFF"
-                    title="SaveIt Goal"
-                    frameborder="0"
-                    scrolling="no"
-                    loading="lazy"></iframe>
-            </div>
+        <div style={t.CommunityRow}>
+            <SupportSection />
 
-            @go(if len(items) > 0 {
-                    <section style={t.SupportersSec}>
-                        <h2 style={t.SupportersHead}>Recent supporters</h2>
-                        <div style={t.SupportersList}>
-                            @go(for i, item := range items {
-                                    <div style={t.SupporterItem} key={i}>
-                                        <div style={t.SupporterHead}>
-                                            <span style={t.SupporterName}>{func() string {
-										if item.IsAnonymous || strings.TrimSpace(item.SupporterName) == "" {
-											return "Anonymous"
-										}
-										return item.SupporterName
-									}()}</span>
-                                            @go(if item.SmileCount > 0 {
-                                                    <span style={t.SupporterSmile}>{func() string {
-											if item.SmileCount == 1 {
-												return "1 smile"
-											}
-											return fmt.Sprintf("%d smiles", item.SmileCount)
-										}()}</span>
-									})
-                                        </div>
-                                        @go(if strings.TrimSpace(item.Message) != "" {
-                                                <p style={t.SupporterMsg}>{strings.TrimSpace(item.Message)}</p>
-								})
-                                        @go(if strings.TrimSpace(item.CreatorReply) != "" {
-                                                <div style={t.SupporterReply}>
-                                                    <span style={t.SupporterName}>Samuel:</span> {strings.TrimSpace(item.CreatorReply)}
-                                                </div>
-								})
-                                    </div>
-						})
-                        </div>
-                    </section>
-			})
+            <section style={t.SupportersSec} aria-label="Recent supporters live feed">
+                <div style={t.SupportersHeadRow}>
+                    <h2 style={t.SupportersHead}>Recent supporters</h2>
+                    <span style={t.LiveBadge}>
+                        <span style={t.LiveDot} aria-hidden="true"></span>
+                        <span>LIVE</span>
+                    </span>
+                </div>
+                <div style={t.SupportersList}>
+                    @go(for _, item := range visible {
+                            <div style={t.SupporterItem} key={item.Seq}>
+                                <div style={t.SupporterHead}>
+                                    <span style={t.SupporterName}>{item.Name}</span>
+                                    <span style={t.SupporterMeta}>
+                                        <span style={t.SupporterTime}>{item.TimeAgo}</span>
+                                        <span style={t.SupporterSmile}>{item.Method}</span>
+                                    </span>
+                                </div>
+                                <p style={t.SupporterMsg}>{item.Message}</p>
+                            </div>
+					})
+                </div>
+            </section>
         </div>
     )
 }

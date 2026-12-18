@@ -13,8 +13,8 @@ type ThemeActions struct {
 	SetDark func(dark bool)
 }
 
-// Theme is a per-session GoVex flow store for dark/light mode (default: light).
-var Theme = flow.DefineWithActions("theme", ThemeState{Dark: false},
+// Theme is a per-session GoVex flow store for dark/light mode (default: dark).
+var Theme = flow.DefineWithActions("theme", ThemeState{Dark: true},
 	func(ctrl flow.Controller[ThemeState]) ThemeActions {
 		return ThemeActions{
 			Toggle: func() {

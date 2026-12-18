@@ -126,6 +126,17 @@ var (
 		"100%": {Extra: map[string]string{"background-position": "-200% 0"}},
 	})
 
+	liveInKF = goxstyles.DefineKeyframes("mediovaLiveIn", map[string]goxstyles.Style{
+		"0%":   {Opacity: "0", Transform: "translateY(-14px) scale(0.98)"},
+		"100%": {Opacity: "1", Transform: "translateY(0) scale(1)"},
+	})
+
+	liveDotKF = goxstyles.DefineKeyframes("mediovaLiveDot", map[string]goxstyles.Style{
+		"0%":   {Opacity: "1", Transform: "scale(1)"},
+		"50%":  {Opacity: "0.45", Transform: "scale(1.35)"},
+		"100%": {Opacity: "1", Transform: "scale(1)"},
+	})
+
 	marqueeKF = goxstyles.DefineKeyframes("mediovaMarquee", map[string]goxstyles.Style{
 		"0%":   {Transform: "translateX(0)"},
 		"100%": {Transform: "translateX(-50%)"},

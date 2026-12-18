@@ -17,6 +17,7 @@ type VideoStyles struct {
 	LoaderCore          goxstyles.Style
 	LoaderTitle         goxstyles.Style
 	LoaderSub           goxstyles.Style
+	LoaderNotice        goxstyles.Style
 	LoaderUrlPill       goxstyles.Style
 	LoaderSkeleton      goxstyles.Style
 	LoaderShimmer       goxstyles.Style
@@ -296,6 +297,21 @@ func buildVideoStyles(p Palette) VideoStyles {
 			MaxWidth:  "340px",
 			MarginTop: "-4px",
 			Extra:     map[string]string{"line-height": "1.45"},
+		},
+		LoaderNotice: goxstyles.Style{
+			Display:        "inline-flex",
+			AlignItems:     "center",
+			JustifyContent: "center",
+			Gap:            "8px",
+			MaxWidth:       "390px",
+			Padding:        "8px 12px",
+			Radius:         "12px",
+			Bg:             p.BadgeBg,
+			Border:         "1px solid " + p.BadgeBorder,
+			Color:          p.BadgeText,
+			FontSize:       "0.78rem",
+			FontWeight:     "500",
+			Extra:          map[string]string{"line-height": "1.4"},
 		},
 		LoaderUrlPill: goxstyles.Style{
 			MaxWidth:   "100%",
