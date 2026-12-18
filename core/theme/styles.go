@@ -116,8 +116,14 @@ type Set struct {
 	Header         goxstyles.Style
 	BrandLink      goxstyles.Style
 	BrandLogo      goxstyles.Style
+	NavWrap        goxstyles.Style
+	NavLink        goxstyles.Style
+	NavActive      goxstyles.Style
 	HeaderActions  goxstyles.Style
-	ThemeBtn       goxstyles.Style
+	ThemeSwitchBtn goxstyles.Style
+	ThemeTrack     goxstyles.Style
+	ThemeThumbOn   goxstyles.Style
+	ThemeThumbOff  goxstyles.Style
 	TipPillBtn     goxstyles.Style
 	MainShell      goxstyles.Style
 	Footer         goxstyles.Style
@@ -130,16 +136,38 @@ type Set struct {
 	HeroBadge      goxstyles.Style
 	HeroH1         goxstyles.Style
 	HeroAccent     goxstyles.Style
+	HeroUnderline  goxstyles.Style
 	HeroP          goxstyles.Style
 	HeroVisual     goxstyles.Style
 	HeroMockup     goxstyles.Style
 	InputWrap      goxstyles.Style
 	InputInner     goxstyles.Style
+	InputLinkIcon  goxstyles.Style
 	URLInput       goxstyles.Style
 	IconBtn        goxstyles.Style
 	PrimaryBtn     goxstyles.Style
+	PlatformRow    goxstyles.Style
+	PlatformPill   goxstyles.Style
+	PlatformMore   goxstyles.Style
 	SampleRow      goxstyles.Style
 	SampleLink     goxstyles.Style
+	FeaturesWrap   goxstyles.Style
+	FeaturesGrid   goxstyles.Style
+	FeatureCard    goxstyles.Style
+	FeatureIconBox goxstyles.Style
+	FeatureTitle   goxstyles.Style
+	FeatureDesc    goxstyles.Style
+	TrustWrap      goxstyles.Style
+	TrustTitle     goxstyles.Style
+	TrustIcons     goxstyles.Style
+	PageWrap       goxstyles.Style
+	PageCard       goxstyles.Style
+	PageTitle      goxstyles.Style
+	PageLead       goxstyles.Style
+	FaqList        goxstyles.Style
+	FaqItem        goxstyles.Style
+	FaqQ           goxstyles.Style
+	FaqA           goxstyles.Style
 	MarqueeWrap    goxstyles.Style
 	MarqueeTrack   goxstyles.Style
 	MarqueeSet     goxstyles.Style
@@ -336,45 +364,95 @@ func buildSet(p Palette) Set {
 		},
 		Header: goxstyles.Style{
 			Width:          "100%",
-			MaxWidth:       "1120px",
+			MaxWidth:       "1160px",
 			BoxSizing:      "border-box",
-			Padding:        "18px 20px",
+			Padding:        "16px 24px",
 			Display:        "flex",
 			AlignItems:     "center",
 			JustifyContent: "space-between",
-			Gap:            "12px",
+			Gap:            "16px",
+			FlexWrap:       "wrap",
 		},
 		BrandLink: goxstyles.Style{
 			Display:    "inline-flex",
 			AlignItems: "center",
-			Bg:         "rgba(255, 255, 255, 0.94)",
-			Padding:    "6px 14px",
-			Radius:     "14px",
-			Border:     "1px solid " + p.Border,
-			Shadow:     "0 4px 16px rgba(0, 102, 255, 0.12)",
+			Bg:         "rgba(255, 255, 255, 0.92)",
+			Padding:    "5px 12px",
+			Radius:     "12px",
 			Extra:      map[string]string{"text-decoration": "none"},
 		},
 		BrandLogo: goxstyles.Style{
-			Height:  "28px",
+			Height:  "32px",
 			Width:   "auto",
 			Display: "block",
+		},
+		NavWrap: goxstyles.Style{
+			Display:    "flex",
+			AlignItems: "center",
+			Gap:        "22px",
+			FlexWrap:   "wrap",
+		},
+		NavLink: goxstyles.Style{
+			Display:      "inline-flex",
+			AlignItems:   "center",
+			Gap:          "6px",
+			Padding:      "8px 4px",
+			Color:        p.Muted,
+			FontSize:     "0.92rem",
+			FontWeight:   "500",
+			BorderBottom: "2px solid transparent",
+			Extra:        map[string]string{"text-decoration": "none"},
+			Hover:        &goxstyles.Style{Color: p.Text},
+		},
+		NavActive: goxstyles.Style{
+			Display:      "inline-flex",
+			AlignItems:   "center",
+			Gap:          "6px",
+			Padding:      "8px 4px",
+			Color:        p.Accent,
+			FontSize:     "0.92rem",
+			FontWeight:   "600",
+			BorderBottom: "2px solid " + p.Accent,
+			Extra:        map[string]string{"text-decoration": "none"},
 		},
 		HeaderActions: goxstyles.Style{
 			Display:    "flex",
 			AlignItems: "center",
-			Gap:        "10px",
+			Gap:        "14px",
 		},
-		ThemeBtn: baseBtn.Merge(goxstyles.Style{
-			Bg:             p.Surface,
-			Border:         "1px solid " + p.Border,
-			Radius:         "9999px",
-			Padding:        "8px 14px",
-			Color:          p.Text,
-			FontSize:       "0.82rem",
-			FontWeight:     "600",
-			BackdropFilter: "blur(12px)",
-			Hover:          &goxstyles.Style{Bg: p.IconBtnHover},
+		ThemeSwitchBtn: baseBtn.Merge(goxstyles.Style{
+			Bg:      "transparent",
+			Padding: "4px",
+			Gap:     "8px",
+			Color:   p.Muted,
 		}),
+		ThemeTrack: goxstyles.Style{
+			Width:      "40px",
+			Height:     "22px",
+			Radius:     "9999px",
+			Bg:         p.Surface2,
+			Border:     "1px solid " + p.Border,
+			Padding:    "2px",
+			Display:    "flex",
+			AlignItems: "center",
+			BoxSizing:  "border-box",
+		},
+		ThemeThumbOff: goxstyles.Style{
+			Width:      "16px",
+			Height:     "16px",
+			Radius:     "50%",
+			Bg:         "#ffffff",
+			Shadow:     "0 1px 3px rgba(0,0,0,0.2)",
+			Transition: "transform 0.2s ease",
+		},
+		ThemeThumbOn: goxstyles.Style{
+			Width:      "16px",
+			Height:     "16px",
+			Radius:     "50%",
+			Bg:         p.Accent,
+			Transform:  "translateX(18px)",
+			Transition: "transform 0.2s ease",
+		},
 		TipPillBtn: goxstyles.Style{
 			Display:    "inline-flex",
 			AlignItems: "center",
@@ -473,6 +551,10 @@ func buildSet(p Palette) Set {
 		HeroAccent: goxstyles.Style{
 			Color: p.Accent,
 		},
+		HeroUnderline: goxstyles.Style{
+			BorderBottom: "3px solid " + p.Accent,
+			PaddingBottom: "2px",
+		},
 		HeroP: goxstyles.Style{
 			MaxWidth:     "560px",
 			Color:        p.Muted,
@@ -504,8 +586,8 @@ func buildSet(p Palette) Set {
 			Gap:            "8px",
 			Bg:             p.InputBg,
 			Border:         "1px solid " + p.InputBorder,
-			Radius:         "9999px",
-			Padding:        "6px 6px 6px 18px",
+			Radius:         "16px",
+			Padding:        "6px 6px 6px 14px",
 			Shadow:         p.InputShadow,
 			BackdropFilter: "blur(18px)",
 		},
@@ -514,6 +596,12 @@ func buildSet(p Palette) Set {
 			AlignItems: "center",
 			Flex:       "1",
 			MinWidth:   "0",
+			Gap:        "8px",
+		},
+		InputLinkIcon: goxstyles.Style{
+			Color:      p.Accent,
+			Display:    "inline-flex",
+			FlexShrink: "0",
 		},
 		URLInput: goxstyles.Style{
 			Width:      "100%",
@@ -532,14 +620,14 @@ func buildSet(p Palette) Set {
 			Bg:         p.IconBtnBg,
 			Color:      p.IconBtnColor,
 			Padding:    "0",
-			Margin:     "0 6px 0 4px",
+			Margin:     "0 4px 0 2px",
 			FlexShrink: "0",
 			Hover:      &goxstyles.Style{Bg: p.IconBtnHover, Color: p.Text},
 		}),
 		PrimaryBtn: baseBtn.Merge(goxstyles.Style{
 			Color:      "#ffffff",
 			Padding:    "12px 22px",
-			Radius:     "9999px",
+			Radius:     "12px",
 			FontSize:   "0.92rem",
 			FontWeight: "700",
 			FlexShrink: "0",
@@ -547,6 +635,37 @@ func buildSet(p Palette) Set {
 			Extra:      map[string]string{"background": p.AccentGrad, "text-decoration": "none"},
 			Hover:      &goxstyles.Style{Extra: map[string]string{"background": p.AccentHover}},
 		}),
+		PlatformRow: goxstyles.Style{
+			MarginTop:  "16px",
+			Display:    "flex",
+			AlignItems: "center",
+			Gap:        "8px",
+			FlexWrap:   "wrap",
+		},
+		PlatformPill: goxstyles.Style{
+			Display:        "inline-flex",
+			AlignItems:     "center",
+			JustifyContent: "center",
+			Width:          "36px",
+			Height:         "36px",
+			Radius:         "10px",
+			Bg:             p.Surface,
+			Border:         "1px solid " + p.Border,
+			Color:          p.Accent,
+			Shadow:         "0 4px 12px rgba(0, 102, 255, 0.06)",
+		},
+		PlatformMore: goxstyles.Style{
+			Display:    "inline-flex",
+			AlignItems: "center",
+			Height:     "36px",
+			Padding:    "0 12px",
+			Radius:     "10px",
+			Bg:         p.Surface,
+			Border:     "1px solid " + p.Border,
+			Color:      p.Muted,
+			FontSize:   "0.8rem",
+			FontWeight: "600",
+		},
 		SampleRow: goxstyles.Style{
 			MarginTop:  "14px",
 			Display:    "flex",
@@ -564,6 +683,122 @@ func buildSet(p Palette) Set {
 			FontWeight: "600",
 			Extra:      map[string]string{"text-decoration": "underline", "text-underline-offset": "3px"},
 		}),
+		FeaturesWrap: goxstyles.Style{
+			Width:     "100%",
+			MaxWidth:  "1120px",
+			BoxSizing: "border-box",
+			Padding:   "12px 20px 28px",
+		},
+		FeaturesGrid: goxstyles.Style{
+			Display:             "grid",
+			GridTemplateColumns: "1fr",
+			Sm:                  &goxstyles.Style{GridTemplateColumns: "repeat(2, minmax(0, 1fr))"},
+			Lg:                  &goxstyles.Style{GridTemplateColumns: "repeat(4, minmax(0, 1fr))"},
+			Gap:                 "16px",
+		},
+		FeatureCard: goxstyles.Style{
+			Display:        "flex",
+			AlignItems:     "flex-start",
+			Gap:            "14px",
+			Padding:        "18px",
+			Bg:             p.Surface,
+			Border:         "1px solid " + p.CardBorder,
+			Radius:         "16px",
+			Shadow:         "0 10px 28px rgba(0, 102, 255, 0.06)",
+			BackdropFilter: "blur(16px)",
+		},
+		FeatureIconBox: goxstyles.Style{
+			Width:          "42px",
+			Height:         "42px",
+			Radius:         "12px",
+			Bg:             p.BadgeBg,
+			Color:          p.Accent,
+			Display:        "inline-flex",
+			AlignItems:     "center",
+			JustifyContent: "center",
+			FlexShrink:     "0",
+		},
+		FeatureTitle: goxstyles.Style{
+			FontSize:     "0.95rem",
+			FontWeight:   "700",
+			Color:        p.Text,
+			MarginBottom: "4px",
+		},
+		FeatureDesc: goxstyles.Style{
+			FontSize: "0.82rem",
+			Color:    p.Muted,
+			Extra:    map[string]string{"line-height": "1.4"},
+		},
+		TrustWrap: goxstyles.Style{
+			Width:     "100%",
+			MaxWidth:  "1080px",
+			BoxSizing: "border-box",
+			Padding:   "12px 20px 24px",
+			TextAlign: "center",
+		},
+		TrustTitle: goxstyles.Style{
+			FontSize:     "0.84rem",
+			FontWeight:   "600",
+			Color:        p.Muted,
+			MarginBottom: "14px",
+		},
+		TrustIcons: goxstyles.Style{
+			Display:        "flex",
+			AlignItems:     "center",
+			JustifyContent: "center",
+			Gap:            "22px",
+			FlexWrap:       "wrap",
+			Color:          p.Muted,
+			Opacity:        "0.7",
+		},
+		PageWrap: goxstyles.Style{
+			Width:     "100%",
+			MaxWidth:  "920px",
+			BoxSizing: "border-box",
+			Padding:   "36px 20px 60px",
+		},
+		PageCard: goxstyles.Style{
+			Bg:             p.Surface,
+			Border:         "1px solid " + p.CardBorder,
+			Radius:         "22px",
+			Padding:        "32px",
+			Shadow:         p.CardShadow,
+			BackdropFilter: "blur(20px)",
+		},
+		PageTitle: goxstyles.Style{
+			FontSize:     "2rem",
+			FontWeight:   "800",
+			Color:        p.Text,
+			MarginBottom: "10px",
+		},
+		PageLead: goxstyles.Style{
+			FontSize:     "1rem",
+			Color:        p.Muted,
+			MarginBottom: "28px",
+			Extra:        map[string]string{"line-height": "1.6"},
+		},
+		FaqList: goxstyles.Style{
+			Display:       "flex",
+			FlexDirection: "column",
+			Gap:           "14px",
+		},
+		FaqItem: goxstyles.Style{
+			Padding: "18px",
+			Bg:      p.Surface2,
+			Border:  "1px solid " + p.Border,
+			Radius:  "14px",
+		},
+		FaqQ: goxstyles.Style{
+			FontSize:     "1rem",
+			FontWeight:   "700",
+			Color:        p.Text,
+			MarginBottom: "6px",
+		},
+		FaqA: goxstyles.Style{
+			FontSize: "0.9rem",
+			Color:    p.Muted,
+			Extra:    map[string]string{"line-height": "1.55"},
+		},
 		MarqueeWrap: goxstyles.Style{
 			Width:          "100%",
 			Overflow:       "hidden",

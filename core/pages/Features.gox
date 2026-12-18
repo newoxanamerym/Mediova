@@ -1,0 +1,39 @@
+mod pages
+
+from "ui" use { FeatureCards }
+
+import (
+	"mediova/core/store"
+	"mediova/core/theme"
+	"govex/router"
+)
+
+export component Features(nav *router.Nav) {
+	flow th = store.Theme
+	derived t = theme.Get(th.Data.Dark)
+	nav.SetTitle("Features")
+
+	return (
+		<div style={t.PageWrap}>
+			<div style={t.PageCard}>
+				<h1 style={t.PageTitle}>Features</h1>
+				<p style={t.PageLead}>Mediova combines a pure-Go GoVex interface with yt-dlp, gallery-dl, and ffmpeg to extract media cleanly.</p>
+				<div style={t.FaqList}>
+					<div style={t.FaqItem}>
+						<div style={t.FaqQ}>Video, Audio, Captions & Photos</div>
+						<div style={t.FaqA}>Download 4K/2K/1080p MP4 videos, convert audio tracks to MP3 or M4A, grab SRT subtitle tracks, or export photo carousels individually or as a ZIP archive.</div>
+					</div>
+					<div style={t.FaqItem}>
+						<div style={t.FaqQ}>Time-Range Clipping & GIF Export</div>
+						<div style={t.FaqA}>Select an exact start and end timestamp with live preview sliders, or export short video clips (up to 15 seconds) directly as looped GIFs.</div>
+					</div>
+					<div style={t.FaqItem}>
+						<div style={t.FaqQ}>Privacy-First Auto Cleanup</div>
+						<div style={t.FaqA}>Downloaded files are streamed directly to your device and automatically removed from temporary storage after 10 minutes.</div>
+					</div>
+				</div>
+			</div>
+			<FeatureCards />
+		</div>
+	)
+}
