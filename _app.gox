@@ -9,7 +9,7 @@ app {
     titleTemplate = "%s | Mediova"
     src           = "./core"
     static        = "./public"
-    transitions   = "none"
+    transitions   = "slide"
 
     head (
         <meta name="description" content="Mediova. Download videos and extract audio from YouTube, TikTok, Instagram, Twitter, Facebook, LinkedIn, Twitch and more." />

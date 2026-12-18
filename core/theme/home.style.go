@@ -22,7 +22,6 @@ type HomeStyles struct {
 	IconBtn        goxstyles.Style
 	PrimaryBtn     goxstyles.Style
 	PlatformRow    goxstyles.Style
-	PlatformPill   goxstyles.Style
 	PlatformMore   goxstyles.Style
 	SampleRow      goxstyles.Style
 	SampleLink     goxstyles.Style
@@ -61,9 +60,11 @@ func buildHomeStyles(p Palette) HomeStyles {
 		HeroGrid: goxstyles.Style{
 			Display:             "grid",
 			GridTemplateColumns: "1fr",
-			Lg:                  &goxstyles.Style{GridTemplateColumns: "minmax(0, 1.15fr) minmax(0, 0.85fr)"},
-			Gap:                 "36px",
-			AlignItems:          "center",
+			Lg: &goxstyles.Style{
+				GridTemplateColumns: "minmax(0, 1.15fr) minmax(0, 0.85fr)",
+			},
+			Gap:        "36px",
+			AlignItems: "center",
 		},
 		HeroCopy: goxstyles.Style{
 			Display:       "flex",
@@ -124,7 +125,9 @@ func buildHomeStyles(p Palette) HomeStyles {
 			Keyframes:     []goxstyles.Keyframes{floatKF},
 			Animation:     "mediovaFloat 5.5s ease-in-out infinite",
 			ReducedMotion: goxstyles.ReducedMotionNone(),
-			Extra:         map[string]string{"filter": "drop-shadow(0 24px 48px rgba(0, 102, 255, 0.25))"},
+			Extra: map[string]string{
+				"filter": "drop-shadow(0 24px 48px rgba(0, 102, 255, 0.25))",
+			},
 		},
 		InputWrap: goxstyles.Style{
 			Width:          "100%",
@@ -184,25 +187,8 @@ func buildHomeStyles(p Palette) HomeStyles {
 			Extra:      map[string]string{"background": p.AccentGrad, "text-decoration": "none"},
 			Hover:      &goxstyles.Style{Extra: map[string]string{"background": p.AccentHover}},
 		}),
-		PlatformRow: goxstyles.Style{
-			MarginTop:  "16px",
-			Display:    "flex",
-			AlignItems: "center",
-			Gap:        "8px",
-			FlexWrap:   "wrap",
-		},
-		PlatformPill: goxstyles.Style{
-			Display:        "inline-flex",
-			AlignItems:     "center",
-			JustifyContent: "center",
-			Width:          "36px",
-			Height:         "36px",
-			Radius:         "10px",
-			Bg:             p.Surface,
-			Border:         "1px solid " + p.Border,
-			Color:          p.Accent,
-			Shadow:         "0 4px 12px rgba(0, 102, 255, 0.06)",
-		},
+
+	
 		PlatformMore: goxstyles.Style{
 			Display:    "inline-flex",
 			AlignItems: "center",
@@ -230,7 +216,10 @@ func buildHomeStyles(p Palette) HomeStyles {
 			Padding:    "0",
 			FontSize:   "0.85rem",
 			FontWeight: "600",
-			Extra:      map[string]string{"text-decoration": "underline", "text-underline-offset": "3px"},
+			Extra: map[string]string{
+				"text-decoration":       "underline",
+				"text-underline-offset": "3px",
+			},
 		}),
 		FeaturesWrap: goxstyles.Style{
 			Width:     "100%",

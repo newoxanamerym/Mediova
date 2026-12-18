@@ -31,6 +31,7 @@ type Palette struct {
 	ErrorBg      string
 	ErrorBorder  string
 	ErrorText    string
+	OverlayBg    string
 }
 
 var (
@@ -62,6 +63,7 @@ var (
 		ErrorBg:      "rgba(239, 68, 68, 0.12)",
 		ErrorBorder:  "rgba(248, 113, 113, 0.35)",
 		ErrorText:    "#fca5a5",
+		OverlayBg:    "rgba(2, 6, 20, 0.76)",
 	}
 
 	LightPalette = Palette{
@@ -92,10 +94,36 @@ var (
 		ErrorBg:      "rgba(239, 68, 68, 0.08)",
 		ErrorBorder:  "rgba(239, 68, 68, 0.3)",
 		ErrorText:    "#b91c1c",
+		OverlayBg:    "rgba(10, 21, 51, 0.52)",
 	}
 
 	spinKF = goxstyles.DefineKeyframes("mediovaSpin", map[string]goxstyles.Style{
 		"to": {Transform: "rotate(360deg)"},
+	})
+
+	spinRevKF = goxstyles.DefineKeyframes("mediovaSpinRev", map[string]goxstyles.Style{
+		"to": {Transform: "rotate(-360deg)"},
+	})
+
+	overlayInKF = goxstyles.DefineKeyframes("mediovaOverlayIn", map[string]goxstyles.Style{
+		"0%":   {Opacity: "0"},
+		"100%": {Opacity: "1"},
+	})
+
+	modalInKF = goxstyles.DefineKeyframes("mediovaModalIn", map[string]goxstyles.Style{
+		"0%":   {Opacity: "0", Transform: "translateY(16px) scale(0.97)"},
+		"100%": {Opacity: "1", Transform: "translateY(0) scale(1)"},
+	})
+
+	pulseRingKF = goxstyles.DefineKeyframes("mediovaPulseRing", map[string]goxstyles.Style{
+		"0%":   {Transform: "scale(0.85)", Opacity: "0.75"},
+		"70%":  {Transform: "scale(1.38)", Opacity: "0"},
+		"100%": {Transform: "scale(1.38)", Opacity: "0"},
+	})
+
+	shimmerKF = goxstyles.DefineKeyframes("mediovaShimmer", map[string]goxstyles.Style{
+		"0%":   {Extra: map[string]string{"background-position": "200% 0"}},
+		"100%": {Extra: map[string]string{"background-position": "-200% 0"}},
 	})
 
 	marqueeKF = goxstyles.DefineKeyframes("mediovaMarquee", map[string]goxstyles.Style{
