@@ -19,12 +19,12 @@ jobs:
           go-version: "1.24"
 
       - name: Install GoVex CLI
-        run: go install github.com/newoxanamerym/GoVex/cmd/govex@latest
+        run: go install github.com/newoxanamerym/GoVex/cmd/govex@master
 
       - name: Install GoVex packages & check
         run: |
           rm -rf .gox go.work go.work.sum
-          govex install
+          govex install || (mkdir -p .gox/pkg && git clone --depth 1 --branch v0.1.1 https://github.com/newoxanamerym/govex-icons.git .gox/pkg/govex-icons-91f393a1@v0.1.1)
           govex check
 
       - name: Build Mediova binary

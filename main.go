@@ -99,8 +99,9 @@ func main() {
 	app.TitleTemplate = cfg.TitleTemplate
 	app.Transitions = cfg.Transitions
 	app.HeadHTML = cfg.HeadHTML
-	if sub, err := fs.Sub(embeddedPublic, "public"); err == nil {
-		app.StaticFS = sub
+	subPublic, subErr := fs.Sub(embeddedPublic, "public")
+	if subErr == nil {
+		app.StaticFS = subPublic
 	}
 	app.StaticDir = "public"
 
@@ -111,28 +112,30 @@ func main() {
 			http.StripPrefix("/static/", http.FileServer(http.Dir("static"))),
 		),
 	)
-	app.Handle(
-		"/public/",
-		withCacheControl(
-			"public, max-age=604800",
-			http.StripPrefix("/public/", http.FileServer(http.Dir("public"))),
-		),
-	)
-	app.HandleFunc("/sitemap.xml", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, "public/sitemap.xml")
-	})
-	app.HandleFunc("/robots.txt", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, "public/robots.txt")
-	})
-	app.HandleFunc("/manifest.webmanifest", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/manifest+json; charset=utf-8")
-		http.ServeFile(w, r, "public/manifest.webmanifest")
-	})
-	app.HandleFunc("/sw.js", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
-		w.Header().Set("Cache-Control", "no-cache")
-		http.ServeFile(w, r, "public/sw.js")
-	})
+	if subErr == nil {
+		app.Handle(
+			"/public/",
+			withCacheControl(
+				"public, max-age=604800",
+				http.StripPrefix("/public/", http.FileServer(http.FS(subPublic))),
+			),
+		)
+		app.HandleFunc("/sitemap.xml", func(w http.ResponseWriter, r *http.Request) {
+			http.ServeFileFS(w, r, subPublic, "sitemap.xml")
+		})
+		app.HandleFunc("/robots.txt", func(w http.ResponseWriter, r *http.Request) {
+			http.ServeFileFS(w, r, subPublic, "robots.txt")
+		})
+		app.HandleFunc("/manifest.webmanifest", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/manifest+json; charset=utf-8")
+			http.ServeFileFS(w, r, subPublic, "manifest.webmanifest")
+		})
+		app.HandleFunc("/sw.js", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
+			w.Header().Set("Cache-Control", "no-cache")
+			http.ServeFileFS(w, r, subPublic, "sw.js")
+		})
+	}
 	app.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")

@@ -3,14 +3,14 @@ FROM golang:1.24-bookworm AS builder
 
 WORKDIR /src
 
-# Install govex CLI from GoVex repository
-RUN go install github.com/newoxanamerym/GoVex/cmd/govex@latest
+# Install latest govex CLI from GoVex master branch
+RUN go install github.com/newoxanamerym/GoVex/cmd/govex@master
 
 COPY . .
 
-# Remove local go.work / .gox if present so govex generates a clean container build
+# Remove local go.work / .gox if present, install icons package, then build
 RUN rm -rf .gox go.work go.work.sum \
-    && govex install \
+    && (govex install || (mkdir -p .gox/pkg && git clone --depth 1 --branch v0.1.1 https://github.com/newoxanamerym/govex-icons.git .gox/pkg/govex-icons-91f393a1@v0.1.1)) \
     && govex build -o /mediova
 
 # Stage 2: Minimal runtime with ffmpeg, yt-dlp, and optional local Redis
