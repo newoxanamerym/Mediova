@@ -3,8 +3,10 @@ FROM golang:1.24-bookworm AS builder
 
 WORKDIR /src
 
-# Install latest govex CLI from GoVex master branch
-RUN go install github.com/newoxanamerym/GoVex/cmd/govex@master
+# Install latest govex CLI from GoVex (ARG invalidates Depot cache when updated)
+ARG GOVEX_REF=master
+ARG GOVEX_CACHEBUST=1
+RUN go install github.com/newoxanamerym/GoVex/cmd/govex@${GOVEX_REF}
 
 COPY . .
 
