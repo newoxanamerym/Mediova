@@ -5,12 +5,35 @@ from "icons" use { Heart, Smartphone, CreditCard, ExternalLink, Users }
 import (
 	"mediova/core/store"
 	"mediova/core/theme"
+	"govex/styles"
+	"govex/runtime"
 )
+
+const (
+	djamoURL     = "https://pay.djamo.com/8yb3g"
+	geniusURL    = "https://geniuspay.ci/product/mediova-support-yPS9sB"
+	showGenius   = false // passer à true pour réactiver GeniusPay
+	communityMsg = "Be part of the community making this project possible!"
+)
+
+// Lien externe générique : factorise href / target / rel / icône.
+component ExternalLinkButton(href string, label string, style styles.Style, children runtime.Children) {
+	return (
+		<a
+			href={href}
+			target="_blank"
+			rel="noopener noreferrer"
+			style={style}
+			aria-label={label + " (opens in new tab)"}
+		>
+			{children}
+		</a>
+	)
+}
 
 export component SupportSection(compact bool = false) {
 	flow th = store.Theme
 	derived t = theme.Get(th.Data.Dark)
-	text := "Be part of the community making this project possible!"
 
 	return (
 		<div>
@@ -22,35 +45,26 @@ export component SupportSection(compact bool = false) {
 						</span>
 						<div style={t.SupportStripCopy}>
 							<span style={t.SupportStripTitle}>Love Mediova? Keep it fast & free!</span>
-							<span style={t.SupportStripSub}>{text}</span>
+							<span style={t.SupportStripSub}>{communityMsg}</span>
 						</div>
 					</div>
 					<div style={t.SupportStripBtns}>
-						<a
-							href="https://pay.djamo.com/8yb3g"
-							target="_blank"
-							rel="noopener noreferrer"
-							style={t.SupportMiniPrimary}
-							aria-label="Support via Djamo (opens in new tab)"
-						>
+						<ExternalLinkButton href={djamoURL} label="Support via Djamo" style={t.SupportMiniPrimary}>
 							<Smartphone size={15} />
 							<span>Support with Djamo</span>
 							<ExternalLink size={13} />
-						</a>
-						<a
-							href="https://geniuspay.ci/product/mediova-support-yPS9sB"
-							target="_blank"
-							rel="noopener noreferrer"
-							style={t.SupportMiniSecond}
-							aria-label="Pay with Bank Card via GeniusPay (opens in new tab)"
-						>
-							<CreditCard size={15} />
-							<span>Bank Card</span>
-							<ExternalLink size={13} />
-						</a>
+						</ExternalLinkButton>
+
+						@go(if showGenius {
+							<ExternalLinkButton href={geniusURL} label="Pay with Bank Card via GeniusPay" style={t.SupportMiniSecond}>
+								<CreditCard size={15} />
+								<span>Bank Card</span>
+								<ExternalLink size={13} />
+							</ExternalLinkButton>
+						})
 					</div>
 				</div>
-		} else {
+			} else {
 				<div style={t.SupportCard} aria-label="Support Mediova">
 					<span style={t.SupportBadge}>
 						<Heart size={13} />
@@ -59,19 +73,14 @@ export component SupportSection(compact bool = false) {
 					<h2 style={t.SupportTitle}>Keep Mediova fast & free</h2>
 					<span style={t.SupportSocialProof}>
 						<Users size={14} />
-                    <span>{text}</span>					</span>
+						<span>{communityMsg}</span>
+					</span>
 					<p style={t.SupportSub}>
 						Help cover server & bandwidth costs. Pay instantly with Djamo Mobile Money or use GeniusPay for bank cards.
 					</p>
 
 					<div style={t.SupportActions}>
-						<a
-							href="https://pay.djamo.com/8yb3g"
-							target="_blank"
-							rel="noopener noreferrer"
-							style={t.SupportPrimaryBtn}
-							aria-label="Pay with Djamo (opens in new tab)"
-						>
+						<ExternalLinkButton href={djamoURL} label="Pay with Djamo" style={t.SupportPrimaryBtn}>
 							<span style={t.SupportBtnLeft}>
 								<Smartphone size={18} />
 								<span style={t.SupportBtnText}>
@@ -81,24 +90,20 @@ export component SupportSection(compact bool = false) {
 							</span>
 							<span style={t.SupportBtnTag}>Featured</span>
 							<ExternalLink size={15} />
-						</a>
+						</ExternalLinkButton>
 
-						<!-- <a
-							href="https://geniuspay.ci/product/mediova-support-yPS9sB"
-							target="_blank"
-							rel="noopener noreferrer"
-							style={t.SupportSecondaryBtn}
-							aria-label="Pay with Bank Card via GeniusPay (opens in new tab)"
-						>
-							<span style={t.SupportBtnLeft}>
-								<CreditCard size={18} />
-								<span style={t.SupportBtnText}>
-									<span>Bank Card (GeniusPay)</span>
-									<span style={t.SupportBtnSub}>Visa · Mastercard · Mobile Money</span>
+						@go(if showGenius {
+							<ExternalLinkButton href={geniusURL} label="Pay with Bank Card via GeniusPay" style={t.SupportSecondaryBtn}>
+								<span style={t.SupportBtnLeft}>
+									<CreditCard size={18} />
+									<span style={t.SupportBtnText}>
+										<span>Bank Card (GeniusPay)</span>
+										<span style={t.SupportBtnSub}>Visa · Mastercard · Mobile Money</span>
+									</span>
 								</span>
-							</span>
-							<ExternalLink size={15} />
-						</a> -->
+								<ExternalLink size={15} />
+							</ExternalLinkButton>
+						})
 					</div>
 				</div>
 			})
